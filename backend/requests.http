@@ -1,0 +1,30 @@
+### Try the API from VS Code (REST Client extension: click "Send Request")
+@base = http://localhost:4000/api/v1
+
+### Register
+# @name reg
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "username": "sahan", "password": "abcd" }
+
+### Save the token
+@token = {{reg.response.body.token}}
+
+### Today's puzzles
+GET {{base}}/puzzles/today
+Authorization: Bearer {{token}}
+
+### Submit a dive
+POST {{base}}/dives
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "answers": [5, 7, 4, 6, 8], "spareCasts": 6, "junkWasted": 0, "neverMiss": true, "envId": "reef", "rodId": "bamboo" }
+
+### Profile
+GET {{base}}/users/me
+Authorization: Bearer {{token}}
+
+### Leaderboard
+GET {{base}}/leaderboard?mode=today

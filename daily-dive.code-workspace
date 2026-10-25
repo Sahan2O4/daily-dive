@@ -1,0 +1,9 @@
+{
+  "folders": [
+    { "name": "root", "path": "." },
+    { "name": "frontend", "path": "frontend" },
+    { "name": "backend", "path": "backend" },
+    { "name": "database", "path": "database" },
+    { "name": "shared", "path": "shared" }
+  ]
+}

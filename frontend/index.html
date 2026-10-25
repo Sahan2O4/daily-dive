@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Daily Dive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Special+Elite&family=Caveat:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+<canvas id="c" aria-label="3D fishing pond"></canvas>
+<div class="hud">
+  <div class="top">
+    <div class="col">
+      <div class="panel brand"><b>Daily Dive</b><button id="mute-btn" type="button" class="mute-btn" aria-pressed="false" aria-label="Mute sound">🔊</button><span id="puz">Puzzle 1 of 5</span><div class="pips" id="pips"></div></div>
+    </div>
+    <div class="panel stats">
+      <div><i>Casts</i><b id="casts">0</b></div>
+      <div><i>Basket</i><b id="bk">0</b></div>
+      <div><i>Score</i><b id="sc">0</b></div>
+    </div>
+  </div>
+  <div class="bottom">
+    <p id="hint" class="hint">Loading today's puzzle...</p>
+    <div class="row"><button id="menu" class="btn ghost" type="button">Menu</button><button id="submit" class="btn" type="button" disabled>Submit count</button></div>
+  </div>
+</div>
+<div id="ov" class="ov" hidden>
+  <div class="card panel"><h2 id="ovt"></h2><p id="ovp"></p><button id="ovb" class="btn" type="button"></button></div>
+</div>
+
+<div id="depth" class="depth" hidden>0 m</div>
+<div id="scr" class="screen" hidden>
+  <div class="stage">
+  <section id="s-login" class="idcard" hidden>
+    <div class="id-head"><span>Daily Dive · Crew licence</span><span>No. <span id="lic-no">0000</span></span></div>
+    <div class="id-body">
+      <div class="id-photo" aria-hidden="true"><svg viewBox="0 0 20 32" aria-hidden="true"><path d="M10 31c-7-5-8-16-2-23L3 2h14l-5 6c6 7 5 18-2 23z"/><circle cx="10" cy="25" r="1.6" fill="#07262f"/></svg></div>
+      <div><p class="id-k">Diver name</p><p class="id-name"><span id="lic-txt"></span><span class="caret"></span></p>
+      <p class="id-k">Licensed waters</p><p class="id-v">All five fishing spots</p></div>
+    </div>
+    <form id="lf" class="id-form">
+      <label for="u">Username<input id="u" autocomplete="username" maxlength="16"></label>
+      <label for="pw">Password<input id="pw" type="password" autocomplete="current-password"></label>
+      <p id="lerr" class="err" role="alert"></p>
+      <div class="row"><button class="btn" type="submit">Log in</button><button id="reg" class="btn timber" type="button">Create account</button></div>
+    </form>
+    <p class="note">Your account, scores and badges are saved on the Daily Dive server.</p>
+  </section>
+  <section id="s-home" class="home" hidden>
+    <div>
+      <h1 class="logo"><span>Daily</span><span class="dive">Dive</span></h1>
+    </div>
+    <div class="home-bot">
+      <div class="signs">
+        <div class="sign2"><div class="plate"><i>Angler</i><b id="hi"></b><small id="h-sl"></small></div></div>
+        <div class="sign2 red"><div class="plate"><i>Today</i><b id="h-today">Not played</b></div></div>
+        <div class="sign2 green"><div class="plate"><i>Badges</i><b id="h-badges">0 / 7</b></div></div>
+      </div>
+      <div class="plate gearplate"><span id="h-gear"></span></div>
+      <div id="start" class="telegraph wheel" role="button" tabindex="0" aria-label="Spin the ship's wheel to start the dive"><svg viewBox="0 0 200 200" aria-hidden="true"><defs>
+<radialGradient id="wood" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#c99a5c"/><stop offset=".6" stop-color="#8a5a2b"/><stop offset="1" stop-color="#5a3a1a"/></radialGradient>
+<linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc96"/><stop offset=".45" stop-color="#c9973f"/><stop offset=".65" stop-color="#e8c070"/><stop offset="1" stop-color="#9a6a24"/></linearGradient>
+</defs>
+<g id="tl-wheel">
+  <circle cx="100" cy="100" r="82" fill="none" stroke="url(#wood)" stroke-width="15"/>
+  <circle cx="100" cy="100" r="82" fill="none" stroke="#3a2410" stroke-width="2"/>
+  <g stroke="#6b4423" stroke-width="11" stroke-linecap="round">
+    <line x1="100" y1="100" x2="100" y2="20"/><line x1="100" y1="100" x2="157" y2="43"/><line x1="100" y1="100" x2="180" y2="100"/><line x1="100" y1="100" x2="157" y2="157"/>
+    <line x1="100" y1="100" x2="100" y2="180"/><line x1="100" y1="100" x2="43" y2="157"/><line x1="100" y1="100" x2="20" y2="100"/><line x1="100" y1="100" x2="43" y2="43"/>
+  </g>
+  <g fill="#3a2410" stroke="#1f1206" stroke-width="1.5">
+    <circle cx="100" cy="14" r="9"/><circle cx="161" cy="39" r="9"/><circle cx="186" cy="100" r="9"/><circle cx="161" cy="161" r="9"/>
+    <circle cx="100" cy="186" r="9"/><circle cx="39" cy="161" r="9"/><circle cx="14" cy="100" r="9"/><circle cx="39" cy="39" r="9"/>
+  </g>
+  <circle cx="100" cy="100" r="23" fill="url(#brass)" stroke="#5a3a0c" stroke-width="3"/>
+  <circle cx="100" cy="100" r="8" fill="#3a2606"/>
+</g>
+</svg><span id="start-l" class="tlabel">Start today's dive</span><span class="thint">Spin the wheel to dive, or tap</span></div>
+      <div hidden><p id="h-note"></p><div id="h-line"></div><div id="path"></div></div>
+    </div>
+  </section>
+  <section id="s-gear" class="gear" hidden>
+    <div class="gtop">
+      <h2 class="gtitle">Rod Rack</h2><p class="dsub">Gear locker · 14 m</p>
+    </div>
+    <div id="hit" class="hit" aria-hidden="true"></div>
+    <div id="g-dots" class="dots" aria-hidden="true"></div>
+    <div class="nameplate" aria-live="polite">
+      <div class="gnav"><button id="g-prev" class="arrow" type="button" aria-label="Previous">&lsaquo;</button><div class="gtext"><b id="g-name"></b><span id="g-desc"></span></div><button id="g-next" class="arrow" type="button" aria-label="Next">&rsaquo;</button></div>
+      <div id="g-gauges" class="gauges"></div>
+      <button id="g-equip" class="btn" type="button" hidden>Equip</button>
+      <p id="g-count" class="gcount"></p>
+    </div>
+  </section>
+  <section id="s-spot" class="gear" hidden>
+    <div class="gtop"><h2 class="gtitle">Choose your spot</h2><p class="dsub">Tap an island on the map</p></div>
+    <div id="hit2" class="hit" aria-hidden="true"></div>
+    <div id="s-dots" class="dots" aria-hidden="true"></div>
+    <div class="nameplate" aria-live="polite">
+      <div class="gnav"><button id="s-prev" class="arrow" type="button" aria-label="Previous spot">&lsaquo;</button><div class="gtext"><b id="s-name"></b><span id="s-desc"></span></div><button id="s-next" class="arrow" type="button" aria-label="Next spot">&rsaquo;</button></div>
+      <div class="row"><button id="s-go" class="btn" type="button">Dive here</button><button id="s-back" class="btn timber" type="button">Back</button></div>
+    </div>
+  </section>
+  <section id="s-summary" class="bottlewrap" hidden>
+    <div class="bottle" aria-hidden="true"><span class="neck"></span><span class="body"></span><span class="roll"></span><span class="cork"></span></div>
+    <div class="scroll"><div class="paper">
+      <h2>Daily Dive complete</h2>
+      <div id="sum-score" class="big">0</div>
+      <p id="sum-line"></p>
+      <div id="sum-fresh" class="fresh" style="width:100%"></div>
+      <div class="row"><button id="sum-board" class="btn" type="button">Leaderboard</button><button id="sum-home" class="btn timber" type="button">Home</button></div>
+    </div></div>
+  </section>
+  <section id="s-board" class="board low" hidden>
+    <div class="wood"><h2>Leaderboard</h2><p class="dsub" style="color:#ffe9c7">Kelp Forest · 28 m</p></div>
+    <div class="bpanel">
+      <div class="seg" role="group" aria-label="Range"><button type="button" data-mode="today" aria-pressed="true">Today</button><button type="button" data-mode="all" aria-pressed="false">All time</button></div>
+      <div id="podium" class="podium"></div>
+      <ol id="rows" class="lrows"></ol>
+      <p id="b-note" class="note"></p>
+    </div>
+  </section>
+  <section id="s-profile" class="logbook low" hidden>
+    <div class="logpage">
+      <p class="dsub">Sunken Chest · 45 m</p>
+      <div><p class="lk">Dive log of</p><h2 id="p-name">Profile</h2></div>
+      <div class="logrow">
+        <div class="depthg"><div class="tube" aria-hidden="true"><i id="p-tube"></i></div>
+          <div><p class="lk">Streak depth</p><p class="lv" id="p-streak">0</p><p class="lk" style="margin-top:6px">Deepest</p><p class="lv"><span id="p-best">0</span> days</p></div></div>
+        <div class="dial"><svg viewBox="0 0 140 86" aria-hidden="true"><path d="M6 76a64 64 0 0 1 128 0z" fill="#fffaf0" stroke="#3a2410" stroke-width="4"/><g fill="none" stroke-width="9"><path d="M22 74a48 48 0 0 1 96 0" stroke="#c0392b" pathLength="100" stroke-dasharray="40 100"/><path d="M22 74a48 48 0 0 1 96 0" stroke="#e0a030" pathLength="100" stroke-dasharray="0 40 30 100"/><path d="M22 74a48 48 0 0 1 96 0" stroke="#3fa35a" pathLength="100" stroke-dasharray="0 70 30 100"/></g><text x="70" y="60" text-anchor="middle" font-family="Special Elite,monospace" font-size="9" fill="#7a6a48">ACCURACY</text><g id="p-needle"><line x1="70" y1="74" x2="70" y2="24" stroke="#7a120c" stroke-width="3" stroke-linecap="round"/></g><circle cx="70" cy="74" r="6" fill="#3a2410"/></svg><p class="lv" id="p-acc">-</p></div>
+      </div>
+      <div class="stamps"><div class="lstamp blue"><i>Dives logged</i><b id="p-played">0</b></div><div class="lstamp red"><i>Total score</i><b id="p-total">0</b></div></div>
+    </div>
+    <div class="plank chest"><h3>Badge chest</h3><div id="p-badges" class="coins"></div></div>
+    <div class="row"><button id="p-day" class="btn timber" type="button">Debug: jump to tomorrow</button><button id="p-out" class="btn timber" type="button">Log out</button></div>
+    <p class="note" id="p-daynote"></p>
+  </section>
+  </div>
+  <nav id="nav" class="tabbar" aria-label="Main" hidden>
+    <button type="button" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>Home</button>
+    <button type="button" data-go="gear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2h2v11a5 5 0 0 1-10 0v-1.2L5 13.5l2-6 2.5 5.5-1.5-1.1V13a3 3 0 0 0 6 0V5h-1V2z"/></svg>Gear</button>
+    <button type="button" data-go="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 2 2V7zm12 0h-2v3a2 2 0 0 0 2-2z"/></svg>Leaderboard</button>
+    <button type="button" data-go="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/></svg>Profile</button>
+  </nav>
+</div>
+
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
