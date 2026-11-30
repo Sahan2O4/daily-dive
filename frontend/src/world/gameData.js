@@ -1,7 +1,7 @@
 /* ---------- gameData.js : visuals + rules-ish data shared across the 3D world and UI ---------- */
 export const BADGES=[
   {id:'first',name:'First Dive',desc:'Finish your first Daily Dive.',g:'★',test:u=>u.played>=1},
-  {id:'sharp',name:'Sharp Eyes',desc:'Get all 5 puzzles right in one day.',g:'✦',test:(u,d)=>d.correct===5},
+  {id:'sharp',name:'Sharp Eyes',desc:'Get all 3 puzzles right in one day.',g:'✦',test:(u,d)=>d.correct===3},
   {id:'clean',name:'Clean Catch',desc:'Finish a day without wasting a junk throw.',g:'◆',test:(u,d)=>d.junk===0},
   {id:'never',name:'Never Miss',desc:'Solve a puzzle without wasting a cast.',g:'●',test:(u,d)=>d.neverMiss},
   {id:'roll',name:'On a Roll',desc:'Reach a 3-day streak.',g:'▲',test:u=>u.best>=3},

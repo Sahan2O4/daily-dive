@@ -7,8 +7,8 @@ Errors always look like `{ "error": "message" }`.
 |---|---|---|---|
 | POST | `/auth/register` | - | Create an account, returns `{ token, user }` |
 | POST | `/auth/login` | - | Log in, returns `{ token, user }` |
-| GET | `/puzzles/today` | yes | Today's 5 puzzles (same for everyone) |
-| POST | `/dives` | yes | Submit 5 answers; server checks them, updates streak, awards badges |
+| GET | `/puzzles/today` | yes | Today's 3 puzzles (same for everyone) |
+| POST | `/dives` | yes | Submit 3 answers; server checks them, updates streak, awards badges |
 | GET | `/users/me` | yes | Profile: streak, accuracy, total score, badges |
 | GET | `/gear` | yes | Equipped rod and spot, and which rods are unlocked |
 | PUT | `/gear` | yes | Change rod or spot (`{ rodId?, envId? }`); locked rods are refused |

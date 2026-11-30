@@ -348,6 +348,11 @@ body{
 .telegraph svg{width:min(220px,60vw);height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));transform-origin:50% 85%}
 .telegraph.wheel{cursor:grab}
 .telegraph.wheel svg{transform-origin:50% 50%}
+/* the old valve-wheel rule (.wheel{width:108px;height:108px}) was squashing the ship's wheel to 0 height */
+.telegraph.wheel{width:auto;height:auto;transition:none;filter:none}
+.telegraph.wheel svg{width:min(118px,32vw);height:auto;aspect-ratio:1/1;flex:0 0 auto}
+.telegraph.wheel{gap:4px}
+.telegraph.wheel .thint{font-size:11px;padding:1px 8px}
 .telegraph:focus-visible svg{outline:3px solid #ffd23f;outline-offset:4px;border-radius:12px}
 .telegraph.ring svg{animation:ring .5s}
 @keyframes ring{20%{transform:rotate(-3deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}

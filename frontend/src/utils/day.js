@@ -43,4 +43,4 @@ export function addDays(n) {
 export let DAY = dayKey(dayOffset);
 
 // fish get gradually faster through the day; puzzle 5 is still slow
-export const SPEED_MUL = [0.3, 0.38, 0.46, 0.54, 0.62];
+export const SPEED_MUL = [0.3, 0.46, 0.62];

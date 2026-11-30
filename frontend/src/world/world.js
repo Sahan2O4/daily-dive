@@ -927,8 +927,8 @@ export function applyGear(){const g=clientState.gear();CUR_ROD=RODS.find(r=>r.id
 export function setHint(t,cls){const h=$('hint');h.textContent=t;h.className='hint'+(cls?' '+cls:'');}
 export function updateHUD(){
   $('casts').textContent=G.casts;$('bk').textContent=G.caught;$('sc').textContent=G.score;
-  $('puz').textContent='Puzzle '+(G.index+1)+' of 5';
-  $('pips').innerHTML=[0,1,2,3,4].map(i=>'<i class="'+(G.results[i]?(G.results[i].ok?'ok':'no'):(i===G.index?'now':''))+'"></i>').join('');
+  $('puz').textContent='Puzzle '+(G.index+1)+' of 3';
+  $('pips').innerHTML=[0,1,2].map(i=>'<i class="'+(G.results[i]?(G.results[i].ok?'ok':'no'):(i===G.index?'now':''))+'"></i>').join('');
   $('submit').disabled=!(G.state==='play'&&C.phase==='idle');
 }
 export async function loadPuzzle(i){
@@ -1090,13 +1090,13 @@ export function makeMenu(){
     x.fillStyle=hot?'#ffd23f':'#fff4dc';x.strokeStyle='#3a2410';x.lineWidth=6;x.beginPath();x.arc(48,48,38,0,7);x.fill();x.stroke();
     x.fillStyle='#2b170a';x.font='700 48px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,48,52);return numTex[k]=new THREE.CanvasTexture(c);}
   const hbuoys=[];
-  for(let i=0;i<5;i++){const g=new THREE.Group(),x=-2.8+i*1.55;g.position.set(x,0,3.6);sc.add(g);
+  for(let i=0;i<3;i++){const g=new THREE.Group(),x=-1.55+i*1.55;g.position.set(x,0,3.6);sc.add(g);
     const top=new THREE.Mesh(new THREE.SphereGeometry(0.34,12,10),mat(0xe8382b));top.scale.y=1.15;top.position.y=0.2;g.add(top);
     const band=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,0.16,12),mat(0xffffff));band.position.y=0.2;g.add(band);
     const ant=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.5,5),mat(0x5a1208));ant.position.y=0.7;g.add(ant);
     const lab=new THREE.Sprite(new THREE.SpriteMaterial({map:nTex(String(i+1)),depthWrite:false}));lab.scale.setScalar(0.62);lab.position.y=1.25;g.add(lab);
     hbuoys.push({g,top,lab,x,ph:i*0.8,hot:false});}
-  const ropeL=mkLine(5);ropeL.material.color.setHex(0xe5d3a0);
+  const ropeL=mkLine(3);ropeL.material.color.setHex(0xe5d3a0);
   function setBuoys(st){st.forEach((s,i)=>{const b=hbuoys[i];b.hot=s==='now';b.top.material.color.setHex(s==='done'?0x3fbf6a:0xe8382b);b.lab.material.map=nTex(s==='done'?'✓':String(i+1),b.hot);b.lab.material.needsUpdate=true;});}
   const bfish=[];
   { [-2.7,3.1].forEach(x=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.7,6),mat(0x6b4423));p.position.set(x,1.7,-0.78);boat.add(p);});

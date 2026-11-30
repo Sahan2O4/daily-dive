@@ -35,12 +35,13 @@ function renderHome(){
   $('h-today').textContent=t?t.score+' pts':'Not played';
   $('h-badges').textContent=Object.keys(u.badges).length+' / '+BADGES.length;
   $('path').innerHTML='';
-  for(let k=0;k<5;k++){const b=el('div','buoy'+(t?' done':(k===0?' now':'')),t?'✓':String(k+1));$('path').appendChild(b);}
-  MENU.setBuoys([0,1,2,3,4].map(k=>t?'done':(k===0?'now':'')));
-  $('h-note').textContent=t?'Today’s set is done ('+t.correct+' of 5 correct). Come back tomorrow, or run an unscored practice dive.':'Five puzzles, the same set for everyone today. Fish speed up a little with each one.';
+  for(let k=0;k<3;k++){const b=el('div','buoy'+(t?' done':(k===0?' now':'')),t?'✓':String(k+1));$('path').appendChild(b);}
+  MENU.setBuoys([0,1,2].map(k=>t?'done':(k===0?'now':'')));
+  $('h-note').textContent=t?'Today’s set is done ('+t.correct+' of 3 correct). Come back tomorrow, or run an unscored practice dive.':'Three puzzles, the same set for everyone today. Fish speed up a little with each one.';
   {const g=clientState.gear(),r=RODS.find(x=>x.id===g.rod)||RODS[0],e=ENVS.find(x=>x.id===g.env)||ENVS[0];
    $('h-gear').textContent='Rod: '+r.name+' · Last spot: '+e.name;}
-  $('start-l').textContent=t?'Practice dive (unscored)':'Start today’s dive';
+  $('start-l').textContent='Start dive';
+  $('start').querySelector('.thint').textContent=t?'Practice run, nothing is saved':'Spin the wheel to dive, or tap';
 }
 const AV=['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7','#9775fa','#f783ac','#38d9a9'];
 function avatar(name,cls){
@@ -157,7 +158,7 @@ function gearStep(d){
 function renderSummary(info){
   {const w=$('s-summary');w.classList.remove('open');void w.offsetWidth;w.classList.add('open');}
   $('sum-score').textContent=info.score;
-  $('sum-line').textContent=info.practice?info.correct+' of 5 correct. Practice run, so nothing was saved.':info.correct+' of 5 correct. Streak: '+info.streak+(info.streak===1?' day.':' days.');
+  $('sum-line').textContent=info.practice?info.correct+' of 3 correct. Practice run, so nothing was saved.':info.correct+' of 3 correct. Streak: '+info.streak+(info.streak===1?' day.':' days.');
   const f=$('sum-fresh');f.innerHTML='';
   info.fresh.forEach(b=>f.appendChild(el('div','','Badge unlocked: '+b.name+'. '+b.desc)));
   (info.rods||[]).forEach(r=>f.appendChild(el('div','','New rod unlocked: '+r.name+'. '+r.perk+' Equip it in Gear.')));
@@ -243,11 +244,11 @@ $('submit').addEventListener('click',()=>{
   bus.emit('answer_submitted',{count:G.caught,correct:ok});
   showOverlay(ok?'Correct!':'Not quite',
     ok?'You found all '+sol+' fish with '+G.casts+' casts to spare. +'+pts+' points.':'You caught '+G.caught+'. There were '+sol+'. Some hide under the rocks and weeds.',
-    G.index<4?'Next puzzle':'See today’s score');
+    G.index<2?'Next puzzle':'See today’s score');
 });
 $('ovb').addEventListener('click',()=>{
   $('ov').hidden=true;
-  if(G.index<4)loadPuzzle(G.index+1);else finishDay();
+  if(G.index<2)loadPuzzle(G.index+1);else finishDay();
 });
 
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),wplane=new THREE.Plane(new V(0,1,0),0),hitP=new V();

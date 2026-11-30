@@ -5,7 +5,7 @@ import { eventBus, EVENTS } from '../events/eventBus.js';
 
 const RULES = {
   first: (s) => s.played >= 1,
-  sharp: (s, d) => d.correct === 5,
+  sharp: (s, d) => d.correct === 3,
   clean: (s, d) => d.junkWasted === 0,
   never: (s, d) => d.neverMiss,
   roll:  (s) => s.best_streak >= 3,

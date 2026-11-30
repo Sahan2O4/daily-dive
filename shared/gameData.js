@@ -3,7 +3,7 @@
 
 export const BADGES = [
   { id: 'first', name: 'First Dive',   desc: 'Finish your first Daily Dive.' },
-  { id: 'sharp', name: 'Sharp Eyes',   desc: 'Get all 5 puzzles right in one day.' },
+  { id: 'sharp', name: 'Sharp Eyes',   desc: 'Get all 3 puzzles right in one day.' },
   { id: 'clean', name: 'Clean Catch',  desc: 'Finish a day without wasting a junk throw.' },
   { id: 'never', name: 'Never Miss',   desc: 'Solve a puzzle without wasting a cast.' },
   { id: 'roll',  name: 'On a Roll',    desc: 'Reach a 3-day streak.' },
@@ -25,5 +25,5 @@ export const RODS = [
 
 export const ENVIRONMENTS = ['pond', 'reef', 'fjord', 'swamp', 'night'];
 
-export const PUZZLES_PER_DAY = 5;
+export const PUZZLES_PER_DAY = 3;
 export const POINTS = { correct: 100, perSpareCast: 15 };

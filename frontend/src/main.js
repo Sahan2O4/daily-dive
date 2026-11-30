@@ -8,6 +8,7 @@ import './styles/main.css';
 import './world/world.js';
 import './ui/screens.js';
 import './audio/soundManager.js';
+import './ui/tutorial.js';
 import { isMuted, toggleMuted } from './audio/soundManager.js';
 
 // Mute button lives in the HUD markup (#mute-btn) ported from the prototype.

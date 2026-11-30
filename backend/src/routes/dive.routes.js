@@ -5,7 +5,7 @@ import { validate } from '../middleware/validate.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 const rules = validate({
-  body: { answers: (v) => (Array.isArray(v) && v.length === 5 ? null : 'Send exactly 5 answers.') }
+  body: { answers: (v) => (Array.isArray(v) && v.length === 3 ? null : 'Send exactly 3 answers.') }
 });
 
 const r = Router();

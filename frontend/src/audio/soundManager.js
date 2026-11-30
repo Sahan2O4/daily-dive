@@ -33,6 +33,7 @@ function ensureCtx() {
 function resume() {
   const c = ensureCtx();
   if (c && c.state === 'suspended') c.resume().catch(() => {});
+  startMusic();
 }
 ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, resume, { once: true, passive: true }));
 
@@ -41,6 +42,7 @@ export function setMuted(v) {
   muted = !!v;
   try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch {}
   if (master) master.gain.value = muted ? 0 : 0.5;
+  if (!muted) startMusic();
 }
 export function toggleMuted() { setMuted(!muted); return muted; }
 
@@ -84,6 +86,92 @@ function noise({ dur = 0.2, gain = 0.25, filterFreq = 1200, filterType = 'bandpa
   src.connect(filt).connect(g).connect(master);
   src.start(t0);
   src.stop(t0 + dur + 0.02);
+}
+
+/* ---------- background music (one looping track, also synthesized) ----------
+   A calm, watery loop: slow pad chords (C - Am - F - G, two bars each), a soft
+   bass note per bar and a sparse pentatonic "pluck" melody with a gentle echo.
+   It runs through its own quiet bus (musicBus) into the same master gain, so
+   the speaker button mutes it too and sound effects stay clearly audible.
+   Notes are scheduled a little ahead of time by a small timer, so the loop
+   never stops or repeats a file -- there is no audio file at all. */
+const BPM = 72;
+const EIGHTH = 60 / BPM / 2;
+const PROG = [
+  { pad: [60, 64, 67, 71], bass: 48, pent: [72, 74, 76, 79, 81] },   // C
+  { pad: [57, 60, 64, 67], bass: 45, pent: [72, 76, 79, 81, 84] },   // Am
+  { pad: [53, 57, 60, 64], bass: 41, pent: [72, 74, 77, 81, 84] },   // F
+  { pad: [55, 59, 62, 67], bass: 43, pent: [71, 74, 76, 79, 83] }    // G
+];
+let musicBus = null, analyser = null, musicTimer = null, nextTime = 0, step = 0;
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+function ensureMusicBus() {
+  if (musicBus) return musicBus;
+  const c = ensureCtx();
+  if (!c) return null;
+  musicBus = c.createGain();
+  musicBus.gain.value = 0.22;
+  const echo = c.createDelay(1);
+  echo.delayTime.value = EIGHTH * 3;
+  const fb = c.createGain(); fb.gain.value = 0.35;
+  const wet = c.createGain(); wet.gain.value = 0.3;
+  echo.connect(fb).connect(echo);
+  musicBus.connect(echo); echo.connect(wet).connect(musicBus);
+  analyser = c.createAnalyser(); analyser.fftSize = 512;
+  musicBus.connect(analyser);
+  musicBus.connect(master);
+  return musicBus;
+}
+
+function note({ freq, type = 'sine', t0, dur, attack = 0.02, gain = 0.1, lp }) {
+  const c = ctx;
+  const osc = c.createOscillator();
+  const g = c.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(gain, t0 + attack);
+  g.gain.setValueAtTime(gain, t0 + Math.max(attack, dur - attack));
+  g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+  let out = osc;
+  if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; osc.connect(f); out = f; }
+  out.connect(g).connect(musicBus);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.05);
+}
+
+function scheduleStep(i, t) {
+  const ch = PROG[Math.floor(i / 16) % PROG.length];
+  if (i % 16 === 0) {                              // pad: 2 bars, soft swell in and out
+    ch.pad.forEach((m, k) => {
+      note({ freq: mtof(m), type: 'triangle', t0: t, dur: EIGHTH * 17, attack: 1.4, gain: 0.05, lp: 1100 });
+      note({ freq: mtof(m) * 1.004, type: 'sine', t0: t, dur: EIGHTH * 17, attack: 1.8, gain: 0.04 + k * 0.002 });
+    });
+  }
+  if (i % 8 === 0) note({ freq: mtof(ch.bass), type: 'sine', t0: t, dur: EIGHTH * 7.5, attack: 0.08, gain: 0.13 });
+  if (i % 2 === 0 && Math.random() < 0.6) {        // sparse pentatonic pluck
+    const m = ch.pent[Math.floor(Math.random() * ch.pent.length)];
+    note({ freq: mtof(m), type: 'triangle', t0: t, dur: 0.9, attack: 0.01, gain: 0.06, lp: 2600 });
+  }
+}
+
+function pump() {
+  if (!ctx || ctx.state !== 'running' || muted || document.hidden) { nextTime = 0; return; }
+  if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.1;
+  while (nextTime < ctx.currentTime + 1.2) { scheduleStep(step, nextTime); step = (step + 1) % 64; nextTime += EIGHTH; }
+}
+
+export function startMusic() {
+  if (musicTimer || !ensureMusicBus()) return;
+  musicTimer = setInterval(pump, 250);
+}
+/** Current loudness of the music (0..1), handy for a quick sanity check. */
+export function musicLevel() {
+  if (!analyser) return 0;
+  const a = new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(a);
+  return Math.sqrt(a.reduce((x, v) => x + v * v, 0) / a.length);
 }
 
 function chord(freqs, opts) { freqs.forEach((f, i) => tone({ ...opts, freq: f, delay: (opts.delay || 0) + i * 0.05 })); }
