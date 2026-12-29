@@ -5,12 +5,17 @@ export async function findByUsername(username) {
   return rows[0] || null;
 }
 
+export async function findByGoogleId(googleId) {
+  const [rows] = await pool.query('SELECT * FROM users WHERE google_id = ?', [googleId]);
+  return rows[0] || null;
+}
+
 /** All three rows or none. Returns null if the username was taken in the meantime. */
-export async function create(username, passwordHash) {
+export async function create(username, passwordHash, googleId = null) {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
-    const [r] = await conn.query('INSERT INTO users (username, password_hash) VALUES (?, ?)', [username, passwordHash]);
+    const [r] = await conn.query('INSERT INTO users (username, password_hash, google_id) VALUES (?, ?, ?)', [username, passwordHash, googleId]);
     await conn.query('INSERT INTO user_stats (user_id) VALUES (?)', [r.insertId]);
     await conn.query('INSERT INTO user_gear (user_id) VALUES (?)', [r.insertId]);
     await conn.commit();

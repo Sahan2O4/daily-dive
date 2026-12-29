@@ -6,6 +6,7 @@
 |---|---|---|
 | Made-up scores | Server checks the answers, uses the rod and spot from its own database and limits spare casts to what the rules allow; one result per player per day, even with two requests at once | `services/score.service.js`, `shared/gameData.js` (`maxSpareCasts`) |
 | Forged logins | Refuses missing or well-known `JWT_SECRET` values; only HS256 tokens are accepted; `npm run secret` creates a random one | `config/env.js`, `middleware/auth.js`, `scripts/makeSecret.js` |
+| Fake Google logins | Google's signature, the intended website and the expiry time are checked on the server; only Google's account id is stored | `integrations/google.client.js` |
 | Password guessing | bcrypt, 8+ characters for new accounts, 10 wrong tries per account and 20 per visitor in 15 minutes, same answer and same time for unknown names | `middleware/rateLimit.js`, `routes/auth.routes.js`, `services/auth.service.js` |
 | Public sample accounts | Sample players have no usable password | `database/seed.sql` |
 | SQL injection | Every query uses `?` placeholders; every input is checked for type and size | `repositories/`, `routes/` |
@@ -24,6 +25,8 @@
 - The Fish Game API is called over plain HTTP.
 
 ## Before hosting
+
+The setup in `docs/hosting.md` already does all of this except creating a limited database account.
 
 1. `NODE_ENV=production`, `CLIENT_ORIGIN` = the real address, `TRUST_PROXY=1` if the host uses a proxy.
 2. `npm run secret` and the account from `database/create-user.sql`. The server will not start without them.

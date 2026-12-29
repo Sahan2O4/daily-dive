@@ -53,7 +53,7 @@ daily-dive/
 │       └── utils/
 ├── database/                 schema.sql, seed.sql
 ├── shared/                   gameData.js (badges, rods, spots, points) used by both sides
-└── docs/                     api.md, architecture.md
+└── docs/                     api.md, architecture.md, security.md, hosting.md (putting it online)
 ```
 
 ### Why `world.js` and `screens.js` are big files, not many small ones

@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { config } from '../config/env.js';
 import * as users from '../repositories/user.repo.js';
+import { verifyGoogleLogin } from '../integrations/google.client.js';
 import { AppError } from '../utils/AppError.js';
 import { eventBus, EVENTS } from '../events/eventBus.js';
 
@@ -28,4 +29,22 @@ export async function login(username, password) {
     throw new AppError(401, 'Wrong username or password.');
   }
   return { token: issueToken(user), user: { id: user.id, username: user.username } };
+}
+
+/** A known Google player gets in. A new one is told to pick a name first, so nobody's real name lands on the leaderboard. */
+export async function googleLogin(credential) {
+  const user = await users.findByGoogleId(await verifyGoogleLogin(credential));
+  if (!user) return { needsName: true };
+  return { token: issueToken(user), user: { id: user.id, username: user.username } };
+}
+
+export async function googleRegister(credential, username) {
+  const googleId = await verifyGoogleLogin(credential);
+  const known = await users.findByGoogleId(googleId);          // e.g. the button was pressed twice
+  if (known) return { token: issueToken(known), user: { id: known.id, username: known.username } };
+  // "!" is not a real password hash, so this account can never be opened with a password.
+  const id = await users.create(username, '!', googleId);
+  if (!id) throw new AppError(409, 'That username is taken.');
+  eventBus.emit(EVENTS.USER_REGISTERED, { userId: id, username });
+  return { token: issueToken({ id, username }), user: { id, username } };
 }

@@ -71,6 +71,18 @@ export const clientState = {
     await refresh();
   },
 
+  /** false = new player who still has to pick a name */
+  async google(credential) {
+    if (!(await authApi.google(credential))) return false;
+    await refresh();
+    return true;
+  },
+
+  async googleRegister(credential, username) {
+    await authApi.googleRegister(credential, username);
+    await refresh();
+  },
+
   logout() {
     authApi.logout();
     user = null;

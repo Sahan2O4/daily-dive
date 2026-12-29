@@ -5,6 +5,7 @@ import { hash } from '../utils/rng.js';
 import { clientState } from '../state/clientState.js';
 import { BADGES, RODS, ENVS } from '../world/gameData.js';
 import { DAY, addDays } from '../utils/day.js';
+import { showGoogle } from './googleLogin.js';
 import { drawSpotCards } from './spotCards.js';
 import { avatarSvg, sardine } from './tin.js';
 import { medal, progress } from './badgeArt.js';
@@ -28,6 +29,7 @@ function show(name){
   $('nav').hidden=!(name==='home'||name==='board'||name==='profile'||name==='gear');
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===name?'page':'false'));
   document.querySelector('.hud').hidden=!!name;
+  if(name==='login')showGoogle(()=>{gearPreview=null;$('lerr').textContent='';$('pw').value='';goHome();});
   if(name==='home')renderHome();if(name==='board')renderBoard();if(name==='profile')renderProfile();if(name==='gear')renderGear();if(name==='spot')renderSpot();
 }
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');

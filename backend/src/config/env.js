@@ -24,13 +24,19 @@ export const config = {
   host: env.HOST || (production ? '0.0.0.0' : 'localhost'),
   // How many proxies stand in front of the server (hosting usually = 1), so rate limits see the real visitor.
   trustProxy: Number(env.TRUST_PROXY || 0),
-  clientOrigin: env.CLIENT_ORIGIN || 'http://localhost:5173',
+  // Header where the host writes the visitor's real address (Render: cf-connecting-ip). Leave empty if there is none.
+  clientIpHeader: (env.CLIENT_IP_HEADER || '').toLowerCase(),
+  clientOrigin: env.CLIENT_ORIGIN || env.RENDER_EXTERNAL_URL || 'http://localhost:5173',
+  // Public id from Google Cloud, not a secret. Empty = the Google button is not shown.
+  googleClientId: (env.GOOGLE_CLIENT_ID || '').trim(),
   db: {
     host: env.DB_HOST || 'localhost',
     port: Number(env.DB_PORT || 3306),
     user: env.DB_USER || 'root',
     password: env.DB_PASSWORD || '',
-    database: env.DB_NAME || 'daily_dive'
+    database: env.DB_NAME || 'daily_dive',
+    // Online databases are reached over the internet, so the connection must be encrypted.
+    ...(env.DB_SSL === 'true' ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } } : {})
   },
   jwt: {
     secret: jwtSecret(),

@@ -47,6 +47,14 @@
     <h1 class="logo"><span>Daily</span><span class="dive">Dive</span></h1>
     <div class="tincard">
       <p class="lead">Three ponds. One chance a day. Catch every fish.</p>
+      <div id="gbox" hidden><div id="gbtn"></div><p class="or"><span>or use a password</span></p></div>
+      <form id="gf" hidden>
+        <label for="gu">Pick your player name<input id="gu" autocomplete="off" maxlength="16" autocapitalize="none" spellcheck="false"></label>
+        <p class="subnote">Other players see this on the leaderboard.</p>
+        <p id="gerr" class="err" role="alert"></p>
+        <button class="btn wide" type="submit">Start playing</button>
+        <button id="gback" class="btn second wide" type="button">Back</button>
+      </form>
       <form id="lf">
         <label for="u">Username<input id="u" autocomplete="username" maxlength="16" autocapitalize="none" spellcheck="false"></label>
         <label for="pw">Password<input id="pw" type="password" autocomplete="current-password"></label>
@@ -54,7 +62,8 @@
         <button class="btn wide" type="submit">Log in</button>
         <button id="reg" class="btn second wide" type="button">Create account</button>
       </form>
-      <p class="fine">New here? Pick a name and a password of 8 or more characters, then press Create account.</p>
+      <p class="fine" id="lfine">New here? Pick a name and a password of 8 or more characters, then press Create account.</p>
+      <p class="fine"><a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
     </div>
   </section>
 

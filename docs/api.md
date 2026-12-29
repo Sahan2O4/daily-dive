@@ -7,6 +7,9 @@ Errors always look like `{ "error": "message" }`.
 |---|---|---|---|
 | POST | `/auth/register` | - | Create an account, returns `{ token, user }` |
 | POST | `/auth/login` | - | Log in, returns `{ token, user }` |
+| GET | `/auth/google` | - | `{ clientId }` for the Google button, or `null` if it is not set up |
+| POST | `/auth/google` | - | `{ credential }` from Google. Known player: `{ token, user }`. New player: `{ needsName: true }` |
+| POST | `/auth/google/register` | - | `{ credential, username }`, creates the account, returns `{ token, user }` |
 | GET | `/puzzles/today` | yes | Today's 3 puzzles (same for everyone) |
 | POST | `/dives` | yes | Submit 3 answers; server checks them, updates streak, awards badges |
 | GET | `/users/me` | yes | Profile: streak, accuracy, total score, badges |

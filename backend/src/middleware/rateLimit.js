@@ -1,7 +1,10 @@
 import rateLimit from 'express-rate-limit';
+import { config } from '../config/env.js';
+
+const visitor = (req) => (config.clientIpHeader && req.get(config.clientIpHeader)) || req.ip;
 
 const limiter = (minutes, max, error, extra = {}) => rateLimit({
-  windowMs: minutes * 60 * 1000, max, standardHeaders: true, legacyHeaders: false, message: { error }, ...extra
+  windowMs: minutes * 60 * 1000, max, standardHeaders: true, legacyHeaders: false, keyGenerator: visitor, message: { error }, ...extra
 });
 const wait = 'Too many attempts. Please wait 15 minutes and try again.';
 

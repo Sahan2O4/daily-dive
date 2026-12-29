@@ -24,6 +24,7 @@ assistant). The files themselves also carry a short comment where the AI wrote a
 | Fixed the profile adding 5 puzzles instead of 3 after a dive | `frontend/src/state/clientState.js` |
 | Security review and fixes, listed in `docs/security.md` | most files in `backend/src/`, `backend/scripts/makeSecret.js`, `database/`, `shared/gameData.js`, `frontend/vite.config.js`, `frontend/src/api/httpClient.js`, package updates |
 | Top-down camera and easier catching: aim measured at fish depth, casts lead moving fish, fish swim around rocks | `frontend/src/world/world.js`, `frontend/src/ui/screens.js` |
+| "Continue with Google" login with name choice, privacy page, one-server hosting setup | `backend/src/integrations/google.client.js`, `frontend/src/ui/googleLogin.js`, `frontend/public/privacy.html`, `render.yaml`, `docs/hosting.md` (new); login files in `backend/src/`, `backend/src/app.js`, `backend/scripts/dbSetup.js`, `database/schema.sql`, `frontend/vite.config.js` |
 | Full interface redesign (sardine-tin look), drawn badges and avatars, tutorial card deck for every new account | `frontend/index.html`, `frontend/src/styles/` (`fonts.css`, `base.css`, `game.css`, `menus.css` replace `main.css` and `theme.css`), `frontend/src/ui/` (`tin.js`, `badgeArt.js` new; `screens.js`, `tutorial.js`, `art.js`, `celebrate.js` changed). Fonts: Lilita One and Figtree, both SIL Open Font License |
 
 ## Other AI help or external code (add anything else here)
@@ -33,4 +34,5 @@ assistant). The files themselves also carry a short comment where the AI wrote a
 ## External services and libraries
 
 - Marc Conrad's Fish Game API (`http://marcconrad.com/uob/fish/api.php`): the source of the daily puzzles.
-- npm libraries: three.js, Vite (frontend); Express, mysql2, jsonwebtoken, bcryptjs, helmet, cors, express-rate-limit, dotenv (backend).
+- Google Identity Services: the "Continue with Google" button.
+- npm libraries: three.js, Vite (frontend); Express, mysql2, jsonwebtoken, bcryptjs, helmet, cors, express-rate-limit, dotenv, jose (backend).

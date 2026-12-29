@@ -29,7 +29,11 @@ label{display:flex;flex-direction:column;gap:5px;font-weight:700}
 input{width:100%;font:600 17px var(--body);color:var(--ink);background:#fff;border:3px solid #b9cbdb;border-radius:14px;padding:11px 14px;transition:border-color .15s}
 input:focus{outline:0;border-color:var(--cobalt)}
 .err{color:#b52f1d;font-weight:700;margin:-4px 0}.err:empty{display:none}
-.fine{margin-top:16px;font-size:14px;color:var(--soft)}
+.fine{margin-top:16px;font-size:14px;color:var(--soft)}.fine+.fine{margin-top:8px}.fine a{color:inherit;font-weight:700}
+#gbtn{display:flex;justify-content:center;min-height:44px;color-scheme:light}
+.or{display:flex;align-items:center;gap:12px;margin:14px 0 10px;font-size:15px;color:var(--soft)}
+.or::before,.or::after{content:"";flex:1;border-top:2px solid #b9cbdb}
+.subnote{margin-top:-4px;font-size:15px;color:var(--soft)}
 
 /* home: controls on the left, the boat stays in view */
 .home{height:100%;min-height:560px;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:20px}

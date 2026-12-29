@@ -4,8 +4,10 @@ USE daily_dive;
 
 CREATE TABLE IF NOT EXISTS users (
   id            INT AUTO_INCREMENT PRIMARY KEY,
-  username      VARCHAR(16)  NOT NULL UNIQUE,
-  password_hash VARCHAR(100) NOT NULL,
+  -- _ci = capital letters do not matter, so nobody can take "sahan" when "Sahan" exists (some hosts default to the opposite)
+  username      VARCHAR(16)  CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL UNIQUE,
+  password_hash VARCHAR(100) NOT NULL,          -- "!" for Google players, who have no password
+  google_id     VARCHAR(64)  NULL UNIQUE,       -- Google's permanent id for the person; empty for password players
   created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -51,7 +53,7 @@ CREATE TABLE IF NOT EXISTS user_gear (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- The day's 5 puzzles are fetched once from the Fish Game API and cached,
+-- The day's 3 puzzles are fetched once from the Fish Game API and cached,
 -- so every player gets the same set and answers are checked on the server.
 CREATE TABLE IF NOT EXISTS daily_puzzles (
   day         DATE NOT NULL,

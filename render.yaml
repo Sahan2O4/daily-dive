@@ -1,0 +1,28 @@
+# Recipe for Render (render.com): one free server that runs the API and hands out the game.
+# Step-by-step instructions: docs/hosting.md
+services:
+  - type: web
+    name: daily-dive
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: "22" }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: CLIENT_IP_HEADER, value: cf-connecting-ip }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: DB_PORT, value: "4000" }
+      - { key: DB_SSL, value: "true" }
+      - { key: DB_NAME, value: daily_dive }
+      - { key: FISH_API_URL, value: "http://marcconrad.com/uob/fish/api.php" }
+      - { key: FISH_API_MOCK, value: "false" }
+      # Render asks you for these. They never go on GitHub.
+      - { key: DB_HOST, sync: false }
+      - { key: DB_USER, sync: false }
+      - { key: DB_PASSWORD, sync: false }
+      - { key: GOOGLE_CLIENT_ID, sync: false }
