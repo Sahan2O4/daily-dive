@@ -33,8 +33,9 @@ export function getCurScreen(){return curScreen;}
 function resize(){
   const w=window.innerWidth,h=window.innerHeight,a=w/h;
   pipeline.setSize(w,h);if(MENU)MENU.resize(a);camera.aspect=a;
-  if(a<0.8){const k=Math.min(3.2,1.25/a);camera.position.set(0,11.5*k,12.5*k);camera.lookAt(0,-0.6,1.2);}
-  else{const k=Math.max(1,Math.min(2.3,1.15/a));camera.position.set(0,7.9*k,18.4*k);camera.lookAt(0,1.0,0.6);}
+  /* look down on the pond, so every fish is easy to see and to click */
+  if(a<0.8){const k=Math.min(3.2,1.25/a);camera.position.set(0,15.2*k,7.6*k);camera.lookAt(0,-0.6,1.6);}
+  else{const k=Math.max(1,Math.min(2.3,1.15/a));camera.position.set(0,19*k,10.2*k);camera.lookAt(0,-0.4,1.7);}
   FOG_K=Math.min(1,24/camera.position.length());if(scene.fog)scene.fog.density=FOG_BASE*FOG_K;camera.updateProjectionMatrix();
 }
 window.addEventListener('resize',resize);resize();
@@ -51,7 +52,7 @@ seabed.position.y=-2.6;scene.add(seabed);
 
 const waterGeo=new THREE.PlaneGeometry(17.4,17.4,58,58).rotateX(-Math.PI/2);
 export const ROCKS=[[-2.2,-1.0,1.3],[2.6,1.2,1.1],[0.4,-3.4,1.2]];
-const waterMat=createWaterMaterial({rocks:ROCKS,radius:8.62,opacity:0.34});
+const waterMat=createWaterMaterial({rocks:ROCKS,radius:8.62,opacity:0.24});
 const water=new THREE.Mesh(waterGeo,waterMat);
 water.renderOrder=1;scene.add(water);
 const ripples=[];
@@ -669,9 +670,11 @@ function updateAngler(dt){
   }
 }
 
-/* aim ring */
-const ring=new THREE.Mesh(new THREE.RingGeometry(0.55,0.7,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:0.9,depthWrite:false}));
-ring.renderOrder=2;scene.add(ring);
+/* aim ring. Fish swim below the surface, so the aim is measured at their depth: the hook
+   goes to the fish you point at. Junk is aimed at the rocks, which stick out of the water. */
+export const aimHeight=()=>C.lure?0.4:-0.7;
+const ring=new THREE.Mesh(new THREE.RingGeometry(0.55,0.7,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:0.95,depthWrite:false,depthTest:false}));
+ring.renderOrder=6;scene.add(ring);
 
 /* particles (splashes + bubbles) */
 const parts=[],pg=new THREE.SphereGeometry(0.09,6,5);
@@ -707,6 +710,11 @@ const hp=new V();export const aim=new V(0,0,1);const BASKET_IN=new V(BASKET.x,BA
 
 const GRAV=12;
 function pathPos(f,t,out){out.x=f.cx+f.rx*Math.cos(t*f.sp+f.ph);out.z=f.cz+f.rz*Math.sin(t*f.sp*1.31+f.ph*1.7);}
+/* swimming fish go around the rocks, never under them, so every fish you see can be caught */
+function swimPos(f,t,out){pathPos(f,t,out);
+  for(const [rx,rz,s] of ROCKS){const R=1.2*s+0.5,dx=out.x-rx,dz=out.z-rz,d=Math.hypot(dx,dz)||0.001;
+    if(d<R*1.5){const k=(R+d/3)/d;out.x=rx+dx*k;out.z=rz+dz*k;}}
+  for(let n=0;n<2;n++)for(const [rx,rz,s] of ROCKS){const R=1.2*s+0.4,dx=out.x-rx,dz=out.z-rz,d=Math.hypot(dx,dz)||0.001;if(d<R){out.x=rx+dx*R/d;out.z=rz+dz*R/d;}}}
 /* rocks: hooks bounce off them, fish can hide under them */
 function rockInfo(i){const r=ROCKS[i];return{i,x:r[0],z:r[1],rad:1.2*r[2],top:0.1+0.8*r[2]};}
 function hidersAt(i){return G.fish.filter(f=>f.state==='hide'&&f.rock===i);}
@@ -747,7 +755,11 @@ export function doCast(){
     if(!castTipSeen){castTipSeen=true;try{localStorage.setItem('dd_cast_tip_seen','1');}catch(e){}}
   }
   const T=0.9;C.from.copy(hp);
-  C.vel.set((aim.x-hp.x)/T,(-hp.y+0.5*GRAV*T*T)/T,(aim.z-hp.z)/T);
+  /* the hook needs about a second to land, so it is thrown to where the fish under the ring will be by then */
+  let tx=aim.x,tz=aim.z;
+  if(!C.lure){const f=findBite(aim);if(f){swimPos(f,f.t+T+0.2,tmpA);tx=tmpA.x;tz=tmpA.z;}}
+  C.onRock=!!rockAt({x:tx,y:0,z:tz});
+  C.vel.set((tx-hp.x)/T,(-hp.y+0.5*GRAV*T*T)/T,(tz-hp.z)/T);
   C.phase='flight';C.t=0;C.bounced=false;C.bendV=9;C.target=null;
   bus.emit('cast',{x:+aim.x.toFixed(1),z:+aim.z.toFixed(1),castsLeft:G.casts,throwing:C.lure?'junk':'hook'});
   setHint(C.lure?'Throwing the junk...':'Casting...');updateHUD();
@@ -797,7 +809,7 @@ function stepCast(dt){
     case 'idle':hp.set(tip.x-0.05+Math.sin(G.t*1.4)*0.06,tip.y-1.1,tip.z+0.05);C.sag=0;break;
     case 'flight':{
       C.t+=dt;C.vel.y-=GRAV*dt;hp.addScaledVector(C.vel,dt);C.sag=0.3;
-      const rk=(C.vel.y<0&&!C.bounced)?rockAt(hp):null;
+      const rk=(C.vel.y<0&&!C.bounced&&C.onRock)?rockAt(hp):null;   // only a throw aimed at a rock hits it, not one flying past
       if(rk){
         if(C.lure){C.to.set(rk.x,0,rk.z);throwLure();break;} // thrown junk lands square on the rock -- that's a direct hit, not a bounce
         C.bounced=true;tmpA.set(hp.x-rk.x,0,hp.z-rk.z);if(tmpA.lengthSq()<1e-4)tmpA.set(0,0,1);tmpA.normalize();
@@ -855,8 +867,9 @@ function stepFish(dt){
   [...G.fish,...G.junk].forEach(f=>{
     const m=f.mesh;
     if(f.state==='swim'||f.state==='hide'){
-      f.t+=dt;pathPos(f,f.t,p0);pathPos(f,f.t+0.05,p1);
-      m.position.set(p0.x,f.y+0.08*Math.sin(f.t*2+f.ph),p0.z);
+      const at=f.state==='swim'?swimPos:pathPos;f.t+=dt;at(f,f.t,p0);at(f,f.t+0.05,p1);
+      const e=f.placed?1-Math.exp(-10*dt):1;f.placed=true;   // glide, so a turn around a rock stays smooth
+      m.position.set(m.position.x+(p0.x-m.position.x)*e,f.y+0.08*Math.sin(f.t*2+f.ph),m.position.z+(p0.z-m.position.z)*e);
       if(f.kind==='fish')m.rotation.y=Math.atan2(-(p1.z-p0.z),p1.x-p0.x);
       else{m.rotation.y=f.t*0.4;m.rotation.x=Math.sin(f.t*1.3)*0.2;}
     }else if(f.state==='flee'){
@@ -1303,7 +1316,7 @@ function frame(now){
   if(G.state==='menu'){MENU.update(dt,G.t);pipeline.render(MENU.sc,MENU.cam,ms);if(curScreen){const d=MENU.depth();if(d!==lastDepth){lastDepth=d;$('depth').textContent=d+' m';}}requestAnimationFrame(frame);return;}
   updateWater(G.t,dt);stepFish(dt);stepCast(dt);updateParts(dt);updateBubbles(dt);updateDecor(dt);updateDetails(dt);updateLandmarks(dt);updateAngler(dt);ring.material.color.setHex(C.lure?0xff6b6b:0xffb347);
   weeds.forEach(b=>{b.rotation.z=Math.sin(G.t*1.1+b.userData.ph)*0.12;b.rotation.x=Math.cos(G.t*0.9+b.userData.ph)*0.08;});
-  ring.visible=G.state==='play'&&C.phase==='idle';ring.position.set(aim.x,0.06,aim.z);ring.scale.setScalar(1+0.08*Math.sin(G.t*5));
+  ring.visible=G.state==='play'&&C.phase==='idle';ring.position.set(aim.x,aimHeight(),aim.z);ring.scale.setScalar(1+0.08*Math.sin(G.t*5));
   waterMat.userData.u.uTime.value=oceanMat.userData.u.uTime.value=seabed.material.userData.time.value=grass.userData.time.value=G.t;sky.update(G.t,camera);
   pipeline.render(scene,camera,ms);
   requestAnimationFrame(frame);

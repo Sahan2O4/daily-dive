@@ -8,7 +8,7 @@ import { DAY, addDays } from '../utils/day.js';
 import { drawSpotCards } from './spotCards.js';
 import {
   G, C, MENU, applyGear, ambient, setHint, updateHUD, loadPuzzle,
-  CUR_ROD, aim, doCast, canvas, camera, setCurScreen, getCurScreen, V, showOverlay
+  CUR_ROD, aim, doCast, canvas, camera, setCurScreen, getCurScreen, V, showOverlay, aimHeight
 } from '../world/world.js';
 
 function curScreenIs(n){ return getCurScreen()===n; }
@@ -260,6 +260,7 @@ function updateAim(ev){
   const r=canvas.getBoundingClientRect();
   ndc.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);
   ray.setFromCamera(ndc,camera);
+  wplane.constant=-aimHeight();
   if(ray.ray.intersectPlane(wplane,hitP)){
     const d=Math.hypot(hitP.x,hitP.z);if(d>7.4){hitP.x*=7.4/d;hitP.z*=7.4/d;}
     if(hitP.z>6.2)hitP.z=6.2;aim.copy(hitP);

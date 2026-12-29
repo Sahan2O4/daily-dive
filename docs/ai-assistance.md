@@ -23,6 +23,7 @@ assistant). The files themselves also carry a short comment where the AI wrote a
 | Loading screen, wave at the start of a dive, picture cards for the fishing spots, drawn how-to-play scenes, stars, score count-up and confetti | `frontend/src/ui/transitions.js`, `spotCards.js`, `art.js`, `celebrate.js` (new), `frontend/src/assets/spots/` (pictures taken from the game itself), `frontend/src/ui/screens.js`, `frontend/index.html` |
 | Fixed the profile adding 5 puzzles instead of 3 after a dive | `frontend/src/state/clientState.js` |
 | Security review and fixes, listed in `docs/security.md` | most files in `backend/src/`, `backend/scripts/makeSecret.js`, `database/`, `shared/gameData.js`, `frontend/vite.config.js`, `frontend/src/api/httpClient.js`, package updates |
+| Top-down camera and easier catching: aim measured at fish depth, casts lead moving fish, fish swim around rocks | `frontend/src/world/world.js`, `frontend/src/ui/screens.js` |
 
 ## Other AI help or external code (add anything else here)
 
