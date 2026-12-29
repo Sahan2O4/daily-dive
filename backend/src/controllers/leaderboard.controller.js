@@ -1,3 +1,6 @@
 import { getLeaderboard } from '../services/leaderboard.service.js';
 
-export const list = async (req, res) => res.json({ mode: req.query.mode || 'today', rows: await getLeaderboard(req.query.mode) });
+export const list = async (req, res) => {
+  const mode = req.query.mode === 'all' ? 'all' : 'today';
+  res.json({ mode, rows: await getLeaderboard(mode) });
+};

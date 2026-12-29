@@ -6,7 +6,7 @@
 POST {{base}}/auth/register
 Content-Type: application/json
 
-{ "username": "sahan", "password": "abcd" }
+{ "username": "sahan", "password": "pick-your-own-1" }
 
 ### Save the token
 @token = {{reg.response.body.token}}
@@ -20,7 +20,7 @@ POST {{base}}/dives
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "answers": [5, 7, 4, 6, 8], "spareCasts": 6, "junkWasted": 0, "neverMiss": true, "envId": "reef", "rodId": "bamboo" }
+{ "answers": [5, 7, 4], "spareCasts": 6, "junkWasted": 0, "neverMiss": true }
 
 ### Profile
 GET {{base}}/users/me

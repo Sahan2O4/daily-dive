@@ -1,10 +1,12 @@
 import { getProfile } from '../repositories/user.repo.js';
 import { listIds } from '../repositories/badge.repo.js';
 import { findForDay } from '../repositories/result.repo.js';
+import { AppError } from '../utils/AppError.js';
 import { today } from '../utils/day.js';
 
 export async function me(req, res) {
   const p = await getProfile(req.user.id);
+  if (!p) throw new AppError(401, 'Please log in again.');   // the account behind this token was deleted
   const day = today();
   const todaysResult = await findForDay(req.user.id, day);
   res.json({

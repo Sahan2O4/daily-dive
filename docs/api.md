@@ -13,3 +13,6 @@ Errors always look like `{ "error": "message" }`.
 | GET | `/gear` | yes | Equipped rod and spot, and which rods are unlocked |
 | PUT | `/gear` | yes | Change rod or spot (`{ rodId?, envId? }`); locked rods are refused |
 | GET | `/leaderboard?mode=today\|all` | - | Top scores |
+
+Limits: 300 requests per 5 minutes; 10 wrong passwords per account per 15 minutes (`429`). New passwords need 8+ characters.
+`POST /dives` takes `{ answers: [n,n,n], spareCasts, junkWasted, neverMiss }`; the rod and spot come from the saved gear.

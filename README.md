@@ -19,6 +19,7 @@ daily-dive/
 │       │                       "the logged-in player" — this is what replaced the old
 │       │                       prototype's synchronous, localStorage-only `Backend` mock
 │       ├── world/
+│       │   ├── gfx/            how things look: palettes, sky, water, models, terrain, final render
 │       │   ├── world.js        the whole three.js world: renderer, camera, pond water,
 │       │   │                   all 5 environments' scenery, fish AI, junk-distraction
 │       │   │                   mechanic, rod/cast physics, basket, 3D fisherman, bubbles,
@@ -122,9 +123,9 @@ scaffold, replace it wholesale with this one — it's the same layout, just fill
    ```bash
    cp backend/.env.example backend/.env
    ```
-   Open `backend/.env` and set `DB_PASSWORD` to your MySQL root password (and `JWT_SECRET` to any
-   long random string). Then:
+   Open `backend/.env` and set `DB_PASSWORD` to your MySQL root password ). Then:
    ```bash
+   npm run secret --prefix backend   # writes a random JWT_SECRET into .env
    npm run db:setup
    ```
    This runs `database/schema.sql` + `database/seed.sql` against your MySQL server.
@@ -133,7 +134,6 @@ scaffold, replace it wholesale with this one — it's the same layout, just fill
    npm run dev:backend     # http://localhost:4000
    npm run dev:frontend    # http://localhost:5173
    ```
-5. Open `http://localhost:5173` — register an account (or log in as one of the seeded sample
-   users, password `password`) and play.
+5. Open `http://localhost:5173` — register an account and play.
 
 Nothing needs to be hand-copied file-by-file — the zip already matches the structure above 1:1.

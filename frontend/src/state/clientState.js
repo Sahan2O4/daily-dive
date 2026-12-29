@@ -46,14 +46,16 @@ async function refresh() {
   return user;
 }
 
+const PUZZLES = 3;   // puzzles per day, same as PUZZLES_PER_DAY in shared/gameData.js
+
 export const clientState = {
   /** Call once at startup: loads the current player (if a token is saved). */
   async init() {
     try {
       await refresh();
     } catch (e) {
-      // stale/invalid token - treat as logged out rather than blocking the app
-      session.clear();
+      // forget the token only if the server refused it, not because the server was busy or offline
+      if (e.status === 401) session.clear();
       user = null;
     }
     return user;
@@ -120,7 +122,7 @@ export const clientState = {
       user.best = Math.max(user.best, r.streak);
       user.lastDay = day;
       user.played += 1;
-      user.puzzles += 5;
+      user.puzzles += PUZZLES;
       user.correct += r.correct;
       user.total += r.score;
       user.days[day] = { score: r.score, correct: r.correct };

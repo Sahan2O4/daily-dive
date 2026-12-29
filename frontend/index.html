@@ -2,17 +2,33 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="theme-color" content="#0b4a78">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Cpath d='M16 20 2 7v26z' fill='%23ff8a3d'/%3E%3Cellipse cx='37' cy='20' rx='24' ry='15' fill='%23ff8a3d'/%3E%3Ccircle cx='51' cy='16' r='3.4' fill='%23fff'/%3E%3Ccircle cx='52' cy='16' r='1.7'/%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Daily Dive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Special+Elite&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  <style>
+    /* loading screen: written here so it shows before any script has loaded */
+    #boot{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:linear-gradient(#5fd3ee,#1583c4 55%,#0a3a78);color:#fff;font:600 16px Fredoka,system-ui,sans-serif;transition:opacity .6s,transform .6s;overflow:hidden}
+    #boot.gone{opacity:0;transform:scale(1.06);pointer-events:none}
+    #boot b{font-size:clamp(44px,10vw,84px);line-height:.9;text-align:center;text-shadow:0 5px 0 #14307a}
+    #boot b span{display:block;color:#ffd23f;font-size:1.5em}
+    #boot .bar{width:200px;height:12px;border-radius:9px;background:rgba(6,35,56,.4);overflow:hidden}
+    #boot .bar i{display:block;height:100%;width:45%;border-radius:9px;background:#ffc02e;animation:bootbar 1.1s ease-in-out infinite alternate}
+    #boot u{position:absolute;bottom:-40px;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.65);animation:bootbub 4s linear infinite}
+    @keyframes bootbar{from{transform:translateX(-20%)}to{transform:translateX(145%)}}
+    @keyframes bootbub{to{transform:translateY(-110vh) translateX(24px)}}
+    @media (prefers-reduced-motion:reduce){#boot *{animation:none!important}}
+  </style>
 </head>
 <body>
+<div id="boot" role="status"><u style="left:12%"></u><u style="left:31%;animation-delay:1.3s;scale:.6"></u><u style="left:68%;animation-delay:.7s"></u><u style="left:86%;animation-delay:2.2s;scale:1.5"></u><b>Daily<span>Dive</span></b><div class="bar"><i></i></div>Filling the pond</div>
 <canvas id="c" aria-label="3D fishing pond"></canvas>
 <div class="hud">
   <div class="top">
     <div class="col">
-      <div class="panel brand"><b>Daily Dive</b><button id="mute-btn" type="button" class="mute-btn" aria-pressed="false" aria-label="Mute sound">🔊</button><span id="puz">Puzzle 1 of 3</span><div class="pips" id="pips"></div></div>
+      <div class="panel brand"><b>Daily Dive</b><button id="mute-btn" type="button" class="mute-btn" aria-pressed="false" aria-label="Mute sound"></button><span id="puz">Puzzle 1 of 3</span><div class="pips" id="pips"></div></div>
     </div>
     <div class="panel stats">
       <div><i>Casts</i><b id="casts">0</b></div>
@@ -26,7 +42,7 @@
   </div>
 </div>
 <div id="ov" class="ov" hidden>
-  <div class="card panel"><h2 id="ovt"></h2><p id="ovp"></p><button id="ovb" class="btn" type="button"></button></div>
+  <div class="card panel"><div id="ovx" class="catch-row"></div><h2 id="ovt"></h2><p id="ovp"></p><button id="ovb" class="btn" type="button"></button></div>
 </div>
 
 <div id="depth" class="depth" hidden>0 m</div>
@@ -94,18 +110,17 @@
     </div>
   </section>
   <section id="s-spot" class="gear" hidden>
-    <div class="gtop"><h2 class="gtitle">Choose your spot</h2><p class="dsub">Tap an island on the map</p></div>
-    <div id="hit2" class="hit" aria-hidden="true"></div>
+    <div class="gtop"><h2 class="gtitle">Choose your spot</h2><p class="dsub">Same puzzles at every spot</p></div>
+    <div id="hit2" class="postcards"></div>
     <div id="s-dots" class="dots" aria-hidden="true"></div>
-    <div class="nameplate" aria-live="polite">
-      <div class="gnav"><button id="s-prev" class="arrow" type="button" aria-label="Previous spot">&lsaquo;</button><div class="gtext"><b id="s-name"></b><span id="s-desc"></span></div><button id="s-next" class="arrow" type="button" aria-label="Next spot">&rsaquo;</button></div>
-      <div class="row"><button id="s-go" class="btn" type="button">Dive here</button><button id="s-back" class="btn timber" type="button">Back</button></div>
-    </div>
+    <p class="sr" aria-live="polite"><span id="s-name"></span>. <span id="s-desc"></span></p>
+    <div class="row spot-go"><button id="s-prev" class="arrow" type="button" aria-label="Previous spot">&lsaquo;</button><button id="s-back" class="btn timber" type="button">Back</button><button id="s-go" class="btn" type="button">Dive here</button><button id="s-next" class="arrow" type="button" aria-label="Next spot">&rsaquo;</button></div>
   </section>
   <section id="s-summary" class="bottlewrap" hidden>
     <div class="bottle" aria-hidden="true"><span class="neck"></span><span class="body"></span><span class="roll"></span><span class="cork"></span></div>
     <div class="scroll"><div class="paper">
       <h2>Daily Dive complete</h2>
+      <div id="sum-stars" class="stars" role="img"></div>
       <div id="sum-score" class="big">0</div>
       <p id="sum-line"></p>
       <div id="sum-fresh" class="fresh" style="width:100%"></div>
@@ -133,8 +148,8 @@
       <div class="stamps"><div class="lstamp blue"><i>Dives logged</i><b id="p-played">0</b></div><div class="lstamp red"><i>Total score</i><b id="p-total">0</b></div></div>
     </div>
     <div class="plank chest"><h3>Badge chest</h3><div id="p-badges" class="coins"></div></div>
-    <div class="row"><button id="p-day" class="btn timber" type="button">Debug: jump to tomorrow</button><button id="p-out" class="btn timber" type="button">Log out</button></div>
-    <p class="note" id="p-daynote"></p>
+    <div class="row"><button id="p-day" class="btn timber" type="button" hidden>Debug: jump to tomorrow</button><button id="p-out" class="btn timber" type="button">Log out</button></div>
+    <p class="note" id="p-daynote" hidden></p>
   </section>
   </div>
   <nav id="nav" class="tabbar" aria-label="Main" hidden>

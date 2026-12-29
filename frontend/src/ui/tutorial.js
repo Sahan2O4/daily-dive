@@ -11,6 +11,7 @@
 
 import { bus } from '../core/eventBus.js';
 import { G } from '../world/world.js';
+import { SCENES, ICONS } from './art.js';
 
 const SEEN_KEY = 'dd_tutorial_seen';
 const TIPS_KEY = 'dd_tips_seen';
@@ -21,23 +22,23 @@ const store = {
 };
 
 const STEPS = [
-  { icon: '🎣', title: 'Welcome, angler!',
+  { art: 'welcome', title: 'Welcome, angler!',
     text: 'Each day you get 3 fishing puzzles. In every one, your job is to find and catch ALL the fish in the water.' },
-  { icon: '👆', title: 'Cast your line',
+  { art: 'cast', title: 'Cast your line',
     text: 'Click or tap the water to throw your hook. Watch the Casts counter at the top right: every cast uses one, and you only have so many.' },
-  { icon: '🪨', title: 'Fish hide under rocks',
+  { art: 'hide', title: 'Fish hide under rocks',
     text: 'Bubbles rising by a rock mean a fish is hiding underneath. Your hook just bounces off the rock, so you will need another way to get it out.' },
-  { icon: '🗑️', title: 'Use the trash!',
+  { art: 'junk', title: 'Use the trash!',
     text: 'Hook a piece of junk. It does not count as a fish, but you can throw it. Click on or near a rock with bubbles and the splash scares the hidden fish out. Throwing junk is free: it uses no cast.' },
-  { icon: '✅', title: 'Count and submit',
+  { art: 'submit', title: 'Count and submit',
     text: 'When your basket holds every fish you can find, press Submit count. A right answer scores 100 points, plus 15 for every cast you did not use.' }
 ];
 
 const TIPS = {
-  junk_hooked: { icon: '🗑️', text: 'You hooked junk! It does not count as a fish, but now you can throw it. Click on or near a rock with bubbles to scare the hidden fish out. Throwing is free.' },
-  hook_bounced: { icon: '🪨', text: 'Hooks bounce off rocks. Bubbles by a rock mean a fish is hiding there. Hook some junk and throw it at the rock.' },
-  fish_scared: { icon: '🐟', text: 'A hidden fish swam out! Cast your hook near it to catch it.' },
-  fish_caught: { icon: '🧺', text: 'Nice catch! Keep going until you think you have found every fish, then press Submit count.' }
+  junk_hooked: { icon: 'boot', text: 'You hooked junk! It does not count as a fish, but now you can throw it. Click on or near a rock with bubbles to scare the hidden fish out. Throwing is free.' },
+  hook_bounced: { icon: 'rock', text: 'Hooks bounce off rocks. Bubbles by a rock mean a fish is hiding there. Hook some junk and throw it at the rock.' },
+  fish_scared: { icon: 'fish', text: 'A hidden fish swam out! Cast your hook near it to catch it.' },
+  fish_caught: { icon: 'basket', text: 'Nice catch! Keep going until you think you have found every fish, then press Submit count.' }
 };
 
 /* ---------- styles ---------- */
@@ -89,7 +90,7 @@ let step = 0;
 
 function render() {
   const s = STEPS[step];
-  $('tut-icon').textContent = s.icon;
+  $('tut-icon').innerHTML = SCENES[s.art];
   $('tut-title').textContent = s.title;
   $('tut-text').textContent = s.text;
   $('tut-dots').innerHTML = STEPS.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('');
@@ -133,7 +134,7 @@ function showTip(name) {
   const seen = seenTips();
   if (seen.includes(name)) return;
   store.set(TIPS_KEY, JSON.stringify([...seen, name]));
-  tip.innerHTML = `<b>${TIPS[name].icon}</b><span></span>`;
+  tip.innerHTML = `<b>${ICONS[TIPS[name].icon]}</b><span></span>`;
   tip.querySelector('span').textContent = TIPS[name].text;
   tip.hidden = false;
   clearTimeout(tipTimer);
@@ -157,7 +158,7 @@ if (mute) {
   help.type = 'button';
   help.className = 'mute-btn';
   help.id = 'help-btn';
-  help.textContent = '❓';
+  help.textContent = '?';
   help.title = 'How to play';
   help.setAttribute('aria-label', 'How to play');
   help.addEventListener('click', openTutorial);

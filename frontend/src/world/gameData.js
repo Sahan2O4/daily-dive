@@ -12,8 +12,8 @@ export const BADGES=[
 export const ENVS=[
   {id:'pond',name:'Village Pond',desc:'Ducks, a windmill and a cottage.',bg:0x0a3340,water:0x3aa6c4,bed:0x185a63,rock:0x66777a,weed:0x3fae6b,light:0.95,sky:0xa8dfe6,sand:0xd9c48a,grass:0x5aa14f,tree:0x2f8f4a,pad:0x4f9a3a,fog:0.022},
   {id:'reef',name:'Coral Reef',desc:'An open-sea atoll with breaking waves.',bg:0x0b4a6e,water:0x37d0e0,bed:0xe9cf8b,rock:0xff8f7a,weed:0xff6fa8,light:1.05,sky:0x8fe0f5,sand:0xf3e3b5,grass:0x7fcf6a,tree:0x3fae6b,pad:0x5fbf6a,fog:0.016,fish:[0xff7a1a,0x2f6bff,0xffe23f,0xff4fa0,0x3fe0d0,0xffffff]},
-  {id:'fjord',name:'Frozen Fjord',desc:'Fish through a hole in thick ice.',bg:0x1d3550,water:0x9fd8f0,bed:0x4a6f8a,rock:0xe8f4ff,weed:0x7fc8c0,light:1.0,sky:0xd6e6f2,sand:0xe9f1f7,grass:0xf4f8fb,tree:0x2d5a4a,pad:0xeef6fb,fog:0.026,speed:0.8,fish:[0x5a6a7a,0x7a8a96,0x3e5a70,0x8fa3b0,0x506070]},
-  {id:'swamp',name:'Mangrove Swamp',desc:'Mangrove roots, hanging moss and a lazy croc.',bg:0x1f2e1a,water:0x7fa04a,bed:0x4a3f28,rock:0x6a6050,weed:0x9ac05a,light:1.05,sky:0xa8b88a,sand:0x7a6440,grass:0x5f8a36,tree:0x2f4a22,pad:0x6a8a2a,flies:true,fog:0.014,fish:[0x8a7a3a,0x6b8a3a,0xa0804a,0x5a6a2a,0xc0a050]},
+  {id:'fjord',name:'Frozen Fjord',desc:'Fish through a hole in thick ice.',bg:0x1d3550,water:0x9fd8f0,bed:0x4a6f8a,rock:0xe8f4ff,weed:0x7fc8c0,light:1.0,sky:0xd6e6f2,sand:0xe9f1f7,grass:0xf4f8fb,tree:0x2d5a4a,pad:0xeef6fb,fog:0.026,speed:0.8,fish:[0xff7d5c,0x4fc3ea,0xf2b84b,0x8f8fe8,0xe85d8a]},
+  {id:'swamp',name:'Mangrove Swamp',desc:'Mangrove roots, hanging moss and a lazy croc.',bg:0x1f2e1a,water:0x7fa04a,bed:0x4a3f28,rock:0x6a6050,weed:0x9ac05a,light:1.05,sky:0xa8b88a,sand:0x7a6440,grass:0x5f8a36,tree:0x2f4a22,pad:0x6a8a2a,flies:true,fog:0.014,fish:[0xf2a33a,0xa6d84a,0xf0704a,0xffd84f,0x3fc0b0]},
   {id:'night',name:'Moonlit Lake',desc:'A lantern festival on dark water.',bg:0x0a0f2a,water:0x3560b8,bed:0x22305e,rock:0x5a6088,weed:0x3a8068,light:0.85,sky:0x141d42,sand:0x3a4262,grass:0x1f3d34,tree:0x16362a,pad:0x356a42,fog:0.018}
 ];
 export const RODS=[

@@ -8,7 +8,7 @@ export function requireAuth(req, res, next) {
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) return next(new AppError(401, 'Please log in.'));
   try {
-    const payload = jwt.verify(token, config.jwt.secret);
+    const payload = jwt.verify(token, config.jwt.secret, { algorithms: ['HS256'] });   // refuse any other signing method
     req.user = { id: payload.sub, username: payload.username };
     next();
   } catch {

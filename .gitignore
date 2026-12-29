@@ -1,5 +1,10 @@
 node_modules/
 .env
+.env.*
+!.env.example
+.en
 dist/
 *.log
+*.pem
+*.key
 .DS_Store

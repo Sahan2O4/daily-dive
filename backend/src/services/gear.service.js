@@ -6,6 +6,7 @@ import { AppError } from '../utils/AppError.js';
 export async function getGear(userId) {
   const owned = new Set(await badges.listIds(userId));
   const g = await gear.get(userId);
+  if (!g) throw new AppError(401, 'Please log in again.');
   return {
     rodId: g.rod_id,
     envId: g.env_id,

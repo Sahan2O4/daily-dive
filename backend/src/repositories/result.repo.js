@@ -1,15 +1,22 @@
-import { pool } from '../database/db.js';
+import { pool, isDuplicate } from '../database/db.js';
 
 export async function findForDay(userId, day) {
   const [rows] = await pool.query('SELECT * FROM daily_results WHERE user_id = ? AND day = ?', [userId, day]);
   return rows[0] || null;
 }
 
+/** Returns false if this player already has a result for that day (the database allows only one). */
 export async function create(r) {
-  await pool.query(
+  try {
+    await pool.query(
     `INSERT INTO daily_results (user_id, day, score, correct, junk_wasted, never_miss, env_id, rod_id)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [r.userId, r.day, r.score, r.correct, r.junkWasted, r.neverMiss, r.envId, r.rodId]);
+    return true;
+  } catch (err) {
+    if (isDuplicate(err)) return false;
+    throw err;
+  }
 }
 
 export async function leaderboardForDay(day, limit = 20) {

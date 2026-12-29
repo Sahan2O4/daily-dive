@@ -27,3 +27,11 @@ export const ENVIRONMENTS = ['pond', 'reef', 'fjord', 'swamp', 'night'];
 
 export const PUZZLES_PER_DAY = 3;
 export const POINTS = { correct: 100, perSpareCast: 15 };
+
+/** Most casts a player can have left after catching every fish. They start with
+    solution + 3 + 2 per hiding fish + rod bonus. Every fish costs a cast, and if any
+    fish hide, at least one junk cast is needed (one throw can scare two rocks). */
+export function maxSpareCasts(solution, rod) {
+  const hiding = Math.min(2, Math.floor(solution / 3));
+  return 3 + 2 * hiding - (hiding ? 1 : 0) + rod.casts;
+}

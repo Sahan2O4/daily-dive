@@ -18,9 +18,9 @@ function mockPuzzle(day, idx) {
 // - chest:    a count for a different game variant the same API also serves;
 //             Daily Dive doesn't use it
 function toPuzzle(json) {
-  const imageUrl = json.question ?? json.image ?? null;
+  const imageUrl = String(json.question ?? json.image ?? '');
   return {
-    externalId: imageUrl ? imageUrl.split('/').pop() : '',
+    externalId: imageUrl.split('/').pop().slice(0, 64),
     imageUrl,
     solution: Number(json.fish ?? json.solution)
   };
@@ -28,12 +28,28 @@ function toPuzzle(json) {
 
 export async function fetchPuzzle(day, idx) {
   if (config.fishApi.mock || !config.fishApi.url) return mockPuzzle(day, idx);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const puzzle = await requestOnce();
+    if (puzzle.solution >= 1) return puzzle;      // the API sometimes returns a picture with no fish: ask again
+  }
+  throw new AppError(502, 'The Fish Game API only returned puzzles with no fish.');
+}
+
+// The API is another computer on the internet, so its answer is checked before we store it.
+async function requestOnce() {
   const url = new URL(config.fishApi.url);
   url.searchParams.set('out', 'json');
-  const res = await fetch(url, { headers: { Accept: 'application/json' } });
-  if (!res.ok) throw new AppError(502, 'The Fish Game API did not respond.');
-  const puzzle = toPuzzle(await res.json());
-  if (!puzzle.imageUrl || Number.isNaN(puzzle.solution)) {
+  let json;
+  try {
+    const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
+    if (!res.ok) throw new Error('status ' + res.status);
+    json = await res.json();
+  } catch (err) {
+    console.error('[fish api]', err.message);
+    throw new AppError(502, 'The Fish Game API did not respond.');
+  }
+  const puzzle = toPuzzle(json || {});
+  if (!/^https?:\/\/[^\s"'<>]{1,500}$/.test(puzzle.imageUrl) || !Number.isInteger(puzzle.solution) || puzzle.solution < 0 || puzzle.solution > 30) {
     throw new AppError(502, 'The Fish Game API returned an unexpected response.');
   }
   return puzzle;

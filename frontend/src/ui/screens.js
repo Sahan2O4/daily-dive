@@ -5,6 +5,7 @@ import { hash } from '../utils/rng.js';
 import { clientState } from '../state/clientState.js';
 import { BADGES, RODS, ENVS } from '../world/gameData.js';
 import { DAY, addDays } from '../utils/day.js';
+import { drawSpotCards } from './spotCards.js';
 import {
   G, C, MENU, applyGear, ambient, setHint, updateHUD, loadPuzzle,
   CUR_ROD, aim, doCast, canvas, camera, setCurScreen, getCurScreen, V, showOverlay
@@ -20,7 +21,7 @@ let boardMode='today';
 const syncBoardModeAt=()=>{boardModeAt=boardMode;};
 function show(name){
   setCurScreen(name);$('scr').hidden=!name;$('scr').classList.add('clear');$('depth').hidden=!name;
-  if(name){MENU.goto({gear:'gear',spot:'gear',board:'board',profile:'profile'}[name]||'home');MENU.gear.view(name==='spot'?'map':'rods');}
+  if(name){MENU.goto({gear:'gear',spot:'gear',board:'board',profile:'profile'}[name]||'home');MENU.gear.view(name==='spot'?'spots':'rods');}
   SCREENS.forEach(n=>{$('s-'+n).hidden=(n!==name);});
   $('nav').hidden=!(name==='home'||name==='board'||name==='profile'||name==='gear');
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===name?'page':'false'));
@@ -133,10 +134,11 @@ function renderGear(){
   }
   gd.hidden=!gd.textContent;
 }
+let spotSwiped=false; // a swipe ends with a click on a card; ignore that click
 function renderSpot(){
   if(!clientState.current())return show('login');
   const g=clientState.gear(),i=Math.max(0,ENVS.findIndex(e=>e.id===g.env)),e=ENVS[i];
-  MENU.gear.view('map');MENU.gear.env(i);
+  MENU.gear.view('spots');drawSpotCards(i,k=>{if(!spotSwiped)pickSpot(k);});
   $('s-name').textContent=e.name;$('s-desc').textContent=e.desc;
   const dots=$('s-dots'),prev=dotPrev.spot;dots.innerHTML='';
   ENVS.forEach((x,k)=>dots.appendChild(el('span','dot'+(k===i?' on':'')+(k===prev&&prev!==i?' pop':''))));dotPrev.spot=i;
@@ -221,18 +223,20 @@ document.querySelectorAll('[data-gv]').forEach(b=>b.addEventListener('click',()=
     if(Math.abs(dx)>40){gearStep(dx<0?1:-1);return;}
     const p=MENU.gear.pick(e.clientX,e.clientY);if(!p)return;if(p.type==='rod')pickRod(p.i);else pickEnv(p.i);});
   let hx2=null;const hit2=$('hit2');
-  hit2.addEventListener('pointerdown',e=>{hx2=e.clientX;});hit2.addEventListener('pointercancel',()=>{hx2=null;});
+  hit2.addEventListener('pointerdown',e=>{hx2=e.clientX;spotSwiped=false;});hit2.addEventListener('pointercancel',()=>{hx2=null;});
   hit2.addEventListener('pointerup',e=>{if(hx2===null)return;const dx=e.clientX-hx2;hx2=null;
-    if(Math.abs(dx)>40){spotStep(dx<0?1:-1);return;}const p=MENU.gear.pick(e.clientX,e.clientY);if(p&&p.type==='env')pickSpot(p.i);});
+    if(Math.abs(dx)>40){spotSwiped=true;spotStep(dx<0?1:-1);}});
   $('s-prev').addEventListener('click',()=>spotStep(-1));$('s-next').addEventListener('click',()=>spotStep(1));
   $('s-go').addEventListener('click',startDive);$('s-back').addEventListener('click',()=>show('home'));
-  document.addEventListener('keydown',e=>{if(getCurScreen()==='spot'){if(e.key==='ArrowLeft')spotStep(-1);if(e.key==='ArrowRight')spotStep(1);if(e.key==='Enter')startDive();return;}
+  document.addEventListener('keydown',e=>{if(getCurScreen()==='spot'){if(e.key==='ArrowLeft')spotStep(-1);if(e.key==='ArrowRight')spotStep(1);if(e.key==='Enter'&&e.target.tagName!=='BUTTON')startDive();return;}
     if(getCurScreen()!=='gear')return;if(e.key==='ArrowLeft')gearStep(-1);if(e.key==='ArrowRight')gearStep(1);}); }
 $('menu').addEventListener('click',goHome);
 $('sum-home').addEventListener('click',goHome);
 $('sum-board').addEventListener('click',()=>{boardMode='today';syncBoardModeAt();show('board');});
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.go==='board'){boardMode='today';syncBoardModeAt();}show(b.dataset.go);}));
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{boardMode=b.dataset.mode;syncBoardModeAt();renderBoard();}));
+// the day-jump tool is for testing only: with "npm run dev", add ?debug to the address to see it. It is never in the built game
+if(import.meta.env.DEV&&new URLSearchParams(location.search).has('debug')){$('p-day').hidden=false;$('p-daynote').hidden=false;}
 $('p-out').addEventListener('click',()=>{gearPreview=null;clientState.logout();show('login');});
 $('p-day').addEventListener('click',()=>{addDays(1);bus.emit('day_changed',{day:DAY});ambient();renderProfile();});
 
