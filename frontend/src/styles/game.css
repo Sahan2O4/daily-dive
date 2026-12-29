@@ -1,0 +1,86 @@
+/* ---------- styles/game.css : while fishing. HUD, results, tutorial deck, wave ----------
+   AI ASSISTANCE: this stylesheet was written with the help of Claude AI (Anthropic). */
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;pointer-events:auto}
+.hud{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hbox{display:flex;align-items:center;gap:8px;padding:9px 12px 9px 18px;border-radius:22px;background:var(--foam);box-shadow:0 0 0 3px var(--ink),0 7px 0 1px rgba(6,26,56,.3)}
+#puz{font:400 18px/1.1 var(--display);margin-right:8px}
+.pips{display:flex;gap:6px;margin-top:6px}
+.pips i{width:26px;height:9px;border-radius:5px;background:#c8d7e5}
+.pips i.now{background:var(--butter);box-shadow:0 0 0 2px var(--ink)}
+.pips i.ok{background:var(--mint)}.pips i.no{background:var(--tomato)}
+.mute-btn{pointer-events:auto;width:38px;height:38px;flex:none;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#dbe8f3;color:var(--ink);font:400 20px/1 var(--display);transition:background .15s}
+.mute-btn:hover{background:var(--butter)}
+.mute-btn svg{width:21px;height:21px}
+.stats{padding:8px 8px;gap:0}
+.stats>div{position:relative;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:7px;padding:0 14px}
+.stats>div+div{border-left:2px solid #d3e0eb}
+.stats svg{width:26px;height:26px;color:var(--cobalt)}
+.st-fish svg{color:var(--tomato)}
+.stats b{font:400 30px/1 var(--display);font-variant-numeric:tabular-nums;min-width:.6em}
+.stats span{grid-column:1/-1;font-size:13px;font-weight:600;line-height:1.2;color:var(--soft)}
+.stats b.pop-num{animation:bump .35s cubic-bezier(.3,1.7,.5,1)}
+@keyframes bump{40%{transform:scale(1.35)}}
+.low-casts b{color:var(--tomato)}
+.plus-one{position:absolute;right:8px;top:100%;font:400 26px/1 var(--display);color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;animation:plus 1.1s ease-out forwards;pointer-events:none}
+@keyframes plus{from{transform:translateY(34px)}to{transform:translateY(4px);opacity:0}}
+.bottom{display:flex;flex-direction:column;align-items:center;gap:14px}
+.hint{max-width:min(620px,100%);padding:9px 20px 10px;border-radius:18px;background:var(--ink);color:#fff;font-weight:600;text-align:center;text-wrap:balance}
+@media (min-width:900px){.hint{max-width:min(860px,100%)}}
+.hint.good{background:#0c7a63}.hint.bad{background:#b52f1d}
+
+.ov{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:rgba(8,40,88,.62);pointer-events:auto}
+.result{width:min(440px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;animation:drop .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{transform:translateY(-40px) scale(.92);opacity:0}}
+.catch{margin:-74px 0 2px}
+.catch .tin{display:block;height:150px;max-width:100%;filter:drop-shadow(0 7px 0 rgba(6,26,56,.25))}
+.result h2{font-size:40px}.result.win h2{color:#0c7a63}.result.miss h2{color:#c93421}
+.result p{color:var(--soft);max-width:34ch;text-wrap:balance}
+.result .btn{margin-top:6px}
+
+/* how to play: a deck of cards */
+.deck-ov{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;background:rgba(9,48,108,.93) var(--scales);pointer-events:auto}
+.deck{position:relative;width:min(380px,84vw);height:400px;touch-action:pan-y;cursor:grab}
+.hcard{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;border-radius:28px;background:var(--c);color:#fff;box-shadow:0 0 0 6px var(--steel),0 0 0 9px var(--ink);
+  transform:translateY(calc(var(--p)*13px)) rotate(calc(var(--tilt)*min(1,var(--p)))) scale(calc(1 - var(--p)*.035));transition:transform .45s cubic-bezier(.3,1.2,.4,1),opacity .35s}
+.hcard.gone{transform:translateX(-130%) rotate(-18deg);opacity:0;pointer-events:none}
+.hcard:not(.current)>*{visibility:hidden}
+.hcard.gone>*{visibility:visible}
+.hart{flex:none;border-bottom:4px solid var(--ink);line-height:0}
+.hart>svg{width:100%;height:auto;display:block}
+.hnum{position:absolute;top:12px;left:12px;padding:3px 12px 4px;border-radius:12px;background:var(--ink);font-weight:700;font-size:14px}
+.hcard h2{padding:18px 24px 0;font-size:32px}
+.hcard p{padding:8px 24px 18px;font-size:18px;font-weight:600;line-height:1.42}
+.deck-row{display:flex;gap:12px;margin-top:22px}.deck-row .btn{min-width:130px}
+.deck-skip{border:0;background:none;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:6px 12px}
+.tip{position:fixed;z-index:25;left:50%;top:104px;translate:-50% 0;width:max-content;max-width:min(430px,calc(100vw - 32px));display:flex;gap:14px;align-items:center;text-align:left;padding:10px 18px 10px 10px;border:3px solid var(--ink);border-radius:20px;background:var(--butter);font-weight:600;line-height:1.35;pointer-events:auto;animation:drop .3s ease-out}
+.tip b{flex:none;width:50px;height:50px;border-radius:13px;background:#8fdcf2;overflow:hidden}.tip b svg{display:block}
+
+/* small loops inside the drawings */
+.hart g,.tip g{transform-box:fill-box;transform-origin:center}
+.a-wave{animation:a-wave 3s linear infinite}.a-wave.slow{animation-duration:4.6s;animation-direction:reverse}@keyframes a-wave{to{transform:translateX(80px)}}
+.a-swim{animation:a-swim 2.6s ease-in-out infinite alternate}.d1{animation-delay:-1.1s}.d2{animation-delay:-2s}@keyframes a-swim{from{transform:translateX(-9px) rotate(-3deg)}to{transform:translate(11px,-4px) rotate(3deg)}}
+.a-jump{animation:a-jump 2.8s ease-in-out infinite}@keyframes a-jump{0%,100%{transform:translate(-44px,46px) rotate(-50deg);opacity:0}15%{opacity:1}50%{transform:translate(0,-34px)}85%{opacity:1}100%{transform:translate(44px,46px) rotate(50deg)}}
+.a-bob{animation:a-bob 2.4s ease-in-out infinite}@keyframes a-bob{0%{transform:translateY(-70px)}28%{transform:translateY(5px)}42%{transform:translateY(-3px)}60%,90%{transform:none}100%{transform:translateY(-70px)}}
+.a-ring ellipse{transform-box:fill-box;transform-origin:center;animation:a-ring 2.4s ease-out infinite}@keyframes a-ring{0%,25%{transform:scale(.1);opacity:0}30%{opacity:1}80%,100%{transform:scale(1.8);opacity:0}}
+.a-near{animation:a-near 2.4s ease-in-out infinite}@keyframes a-near{0%,30%{transform:none}75%,90%{transform:translate(-32px,-14px)}}
+.a-peek{animation:a-peek 3s ease-in-out infinite}@keyframes a-peek{0%,30%,100%{transform:translateX(26px)}55%,75%{transform:translateX(58px)}}
+.a-bub circle{animation:a-bub 1.8s ease-in infinite}.a-bub circle:nth-child(2){animation-delay:.5s}.a-bub circle:nth-child(3){animation-delay:1s}@keyframes a-bub{from{transform:translateY(14px);opacity:0}30%{opacity:1}to{transform:translateY(-26px);opacity:0}}
+.a-throw{animation:a-throw 2.8s cubic-bezier(.4,0,.8,1) infinite}@keyframes a-throw{0%,12%{transform:none;opacity:1}45%{transform:translate(82px,36px) rotate(240deg);opacity:1}52%,95%{transform:translate(82px,44px) rotate(250deg);opacity:0}}
+.a-dart{animation:a-dart 2.8s ease-out infinite}@keyframes a-dart{0%,45%{transform:translateX(-46px)}70%,92%{transform:translateX(24px)}}
+.a-pop{animation:a-popin 2.6s cubic-bezier(.3,1.7,.5,1) infinite}@keyframes a-popin{0%,20%{transform:scale(0)}38%,100%{transform:scale(1)}}
+.a-hang{animation:a-hang 2s ease-in-out infinite alternate}@keyframes a-hang{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+
+/* wave that covers the screen when a dive starts */
+.wash{position:fixed;inset:-60px 0 0;z-index:20;background:var(--cobalt) var(--scales);animation:wash-in .42s cubic-bezier(.2,.8,.3,1);pointer-events:auto}
+.wash svg{position:absolute;bottom:calc(100% - 1px);left:0;width:100%;height:60px;fill:var(--cobalt)}
+.wash.out{animation:wash-out .65s cubic-bezier(.6,0,.8,.4) forwards}
+@keyframes wash-in{from{transform:translateY(calc(100% + 60px))}}@keyframes wash-out{to{transform:translateY(calc(100% + 60px))}}
+.wash-b i{position:absolute;bottom:-50px;width:var(--s);height:var(--s);border-radius:50%;border:3px solid #fff;animation:wash-b 1.3s var(--w) ease-in infinite}
+@keyframes wash-b{to{transform:translate(18px,-110vh)}}
+
+@media (max-width:640px){
+  .top{flex-direction:column}.hbox{padding:7px 10px 7px 14px}.stats{padding:7px 4px}.stats>div{padding:0 12px}.stats b{font-size:26px}
+  .tip{top:172px}.hint{font-size:15px}.hcard h2{font-size:28px}.hcard p{font-size:16px}
+}
+@media (max-height:620px){.deck{width:min(300px,82vw);height:340px}.hcard p{font-size:15px;min-height:0}.hcard h2{font-size:26px;padding-top:12px}.deck-ov{gap:12px}}

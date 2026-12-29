@@ -291,7 +291,7 @@ function signPost(parent,x,z,text,y0,col){const g=new THREE.Group();g.position.s
   const post=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.08,1.6,6),sm(0x6b4423));post.position.set(0,0.8,-0.1);g.add(post);
   const c=document.createElement('canvas');c.width=256;c.height=96;const cx=c.getContext('2d');cx.fillStyle=col;cx.fillRect(0,0,256,96);
   for(let i=0;i<6;i++){cx.fillStyle='rgba(60,30,10,.13)';cx.fillRect(0,i*16+5,256,2);}
-  cx.fillStyle='#2b170a';cx.font='700 32px Fredoka, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(text,128,50);
+  cx.fillStyle='#2b170a';cx.font='400 32px Lilita One, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(text,128,50);
   const board=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.66,0.08),sm(0x6b4423));board.position.y=1.45;g.add(board);
   const face=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.58),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));face.position.set(0,1.45,0.045);g.add(face);}
 function boxBetween(parent,a,b,h,w,mat,y){const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),m=new THREE.Mesh(new THREE.BoxGeometry(L,h,w),mat);
@@ -449,7 +449,7 @@ function person(parent,x,z,ry,shirt,sit,y0){const g=new THREE.Group();g.position
   const hair=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,6,0,Math.PI*2,0,Math.PI/2),sm(0x3a2a1a));hair.position.y=by+0.58;g.add(hair);
   return g;}
 function textPlane(txt,w,h,bg,fg){const c=document.createElement('canvas');c.width=256;c.height=Math.round(256*h/w);const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);
-  x.fillStyle=fg;x.font='700 '+Math.round(c.height*0.55)+'px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,c.width/2,c.height*0.55);
+  x.fillStyle=fg;x.font='400 '+Math.round(c.height*0.55)+'px Lilita One, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,c.width/2,c.height*0.55);
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));}
 const penguins=[],pelicans=[],cabinSmoke=[];
 /* Village Pond (V1): cobblestone path, fish market stall, villagers on benches */
@@ -769,7 +769,7 @@ function startReel(){C.phase='reel';C.t=0;
 function afterCast(){
   C.phase='idle';C.target=null;updateHUD();
   if(C.keepHint){C.keepHint=false;return;}
-  setHint(C.lure?'Junk in hand. Throw it onto (or near) a rock with bubbles to scare out hiding fish -- free, no cast used.':
+  setHint(C.lure?'Junk in hand. Click a rock with bubbles to throw it and scare the fish out. Throwing is free.':
     (G.casts>0?(castTipSeen?'Aim and click to cast.':'Move your mouse (or finger) over the water, then click or tap to cast your line.'):'Out of casts. Submit your count when you are ready.'));
 }
 function landInBasket(){
@@ -848,7 +848,7 @@ function stepCast(dt){
           C.dvel.set((BASKET_IN.x-hp.x)/T,(BASKET_IN.y-hp.y+0.5*GRAV*T*T)/T,(BASKET_IN.z-hp.z)/T);
         }else if(C.target){
           const j=C.target;j.state='held';C.lure=j;C.target=null;C.phase='idle';updateHUD();bus.emit('junk_hooked',{});
-          setHint('Old junk! It does not count, but it is now in hand -- throw it onto (or near) a rock with bubbles to scare hiding fish out. Free, no cast used.','bad');
+          setHint('You hooked junk. Click a rock with bubbles to throw it and scare the fish out. Throwing is free.','bad');
         }else afterCast();
       }
       break;}
@@ -927,14 +927,14 @@ export async function loadPuzzle(i){
   try{
     p=await getPuzzle(DAY,i);
   }catch(err){
-    setHint("Couldn't load today's puzzle: "+err.message+" -- check the backend terminal, then retry.",'bad');
+    setHint("Couldn't load today's puzzle: "+err.message+" Reload the page to try again.",'bad');
     G.state='menu';
     return;
   }
   G.puzzle=p;spawn(p,SPEED_MUL[i]);G.casts=p.solution+3+2*G.lurk+CUR_ROD.casts;G.caught=0;drawBadge(0);G.state='play';
   bus.emit('puzzle_loaded',{id:p.id});updateHUD();
   setHint(castTipSeen?'Catch every fish you can find. Bubbles by a rock mean something is hiding there.'
-    :'Catch every fish you can find. Click or tap the water to cast your line -- bubbles by a rock mean something is hiding there.');
+    :'Catch every fish you can find. Click or tap the water to cast. Bubbles by a rock mean a fish is hiding there.');
 }
 export function showOverlay(t,p,b){$('ovt').textContent=t;$('ovp').textContent=p;$('ovb').textContent=b;$('ov').hidden=false;$('ovb').focus();}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
@@ -1078,7 +1078,7 @@ export function makeMenu(){
   const numTex={};
   function nTex(txt,hot){const k=txt+(hot?'h':'');if(numTex[k])return numTex[k];const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
     x.fillStyle=hot?'#ffd23f':'#fff4dc';x.strokeStyle='#3a2410';x.lineWidth=6;x.beginPath();x.arc(48,48,38,0,7);x.fill();x.stroke();
-    x.fillStyle='#2b170a';x.font='700 48px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,48,52);return numTex[k]=new THREE.CanvasTexture(c);}
+    x.fillStyle='#2b170a';x.font='400 48px Lilita One, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,48,52);return numTex[k]=new THREE.CanvasTexture(c);}
   const hbuoys=[];
   for(let i=0;i<3;i++){const g=new THREE.Group(),x=-1.55+i*1.55;g.position.set(x,0,3.6);sc.add(g);
     const top=new THREE.Mesh(new THREE.SphereGeometry(0.34,12,10),mat(0xe8382b));top.scale.y=1.15;top.position.y=0.2;g.add(top);
@@ -1167,7 +1167,7 @@ export function makeMenu(){
     ISL.forEach(([a,b],i)=>{const [px,py]=P(a,b),R0=92;x.beginPath();
       for(let k=0;k<=28;k++){const an=k/28*Math.PI*2,rr=R0*(0.88+0.16*Math.sin(an*3+i*2)+0.07*Math.sin(an*7+i));x.lineTo(px+Math.cos(an)*rr,py+Math.sin(an)*rr);}
       x.closePath();x.fillStyle='#d9c08a';x.fill();x.strokeStyle='#5a3a1a';x.lineWidth=4;x.stroke();
-      x.font='900 38px Fredoka, Georgia, sans-serif';x.textAlign='center';x.lineJoin='round';
+      x.font='400 38px Lilita One, sans-serif';x.textAlign='center';x.lineJoin='round';
       x.lineWidth=9;x.strokeStyle='#f6e8c4';x.strokeText(ENVS[i].name,px,py+R0+50);
       x.fillStyle='#2b1608';x.fillText(ENVS[i].name,px,py+R0+50);});
     const cx=S2/2,cy=S2*0.13;x.fillStyle='#8a3b1c';x.beginPath();x.moveTo(cx,cy-55);x.lineTo(cx+14,cy);x.lineTo(cx,cy+55);x.lineTo(cx-14,cy);x.closePath();x.fill();
@@ -1223,7 +1223,7 @@ export function makeMenu(){
   function deepUpdate(dt,t){
     const k=Math.max(1,Math.min(2.4,1.25/aspect));
     if(level==='home'){const side=aspect>1.2?-3.4:0;tP.set(2.8+side+Math.sin(t*0.15)*1.2,1.6*k+0.3,15.5*k);tL.set(1.6+1.6/k+side,side?0.1:-1.4-2.6*(k-1),0);}
-    else{const F=LEVEL[level],X=level==='gear'?({map:MAPX,spots:-MAPX}[gview]||0):0;const rods=level==='gear'&&gview!=='map'&&aspect>1.2?1:0;tP.set(X+Math.sin(t*0.2)*0.5,F+1+0.3*(k-1),9.5*k+2.6*rods);tL.set(X,F-1.6*k+0.4-0.7*rods,0);}
+    else{const F=LEVEL[level],X=level==='gear'?({map:MAPX,spots:-MAPX}[gview]||0):0;const rods=level==='gear'&&gview!=='map'&&aspect>1.2?1:0;tP.set(X+Math.sin(t*0.2)*0.5,F+1+0.3*(k-1),9.5*k+2.6*rods);tL.set(X,F-1.6*k+0.4-(gview==='rods'?(rods?1.5:0.6):0),0);}
     if(!snapped){camP.copy(tP);camL.copy(tL);snapped=true;}
     const a=1-Math.exp(-dt*2.4);camP.lerp(tP,a);camL.lerp(tL,a);cam.position.copy(camP);cam.lookAt(camL);
     if(camP.y>0.2){sc.background.copy(C_SURF);sc.fog.color.copy(C_SURF_FOG);sc.fog.near=45;sc.fog.far=130;}

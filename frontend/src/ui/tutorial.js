@@ -1,170 +1,107 @@
 /* ---------- ui/tutorial.js ----------
-   How-to-play help for new players. Like the sound module, it only LISTENS to
-   the event bus, so it needed no changes to world.js or screens.js.
+   How to play, as a deck of cards. It only LISTENS to the event bus, so the game
+   code does not know it exists.
 
-   1. A short step-by-step card the first time someone starts a dive
-      (remembered in localStorage, so it only appears once).
-   2. A "?" button in the game HUD that opens the same card any time.
-   3. Small one-time tip popups at the moment they become useful
-      (first junk hooked, first rock bounce, first scared fish, first catch).
-   Everything is built here (markup + styles), so nothing else has to change. */
-
+   1. Every new account sees the deck when its first dive starts. This is remembered
+      per account, so a second player on the same computer gets it too.
+   2. The "?" button in the game opens the deck again at any time.
+   3. Small one-time tips appear at the moment they become useful.
+   AI ASSISTANCE: written with the help of Claude AI (Anthropic). */
 import { bus } from '../core/eventBus.js';
 import { G } from '../world/world.js';
+import { clientState } from '../state/clientState.js';
 import { SCENES, ICONS } from './art.js';
-
-const SEEN_KEY = 'dd_tutorial_seen';
-const TIPS_KEY = 'dd_tips_seen';
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } }
 };
+const who = () => (clientState.current() || {}).name || 'guest';
+const seenKey = () => 'dd_howto:' + who(), tipsKey = () => 'dd_tips:' + who();
 
-const STEPS = [
-  { art: 'welcome', title: 'Welcome, angler!',
-    text: 'Each day you get 3 fishing puzzles. In every one, your job is to find and catch ALL the fish in the water.' },
-  { art: 'cast', title: 'Cast your line',
-    text: 'Click or tap the water to throw your hook. Watch the Casts counter at the top right: every cast uses one, and you only have so many.' },
-  { art: 'hide', title: 'Fish hide under rocks',
-    text: 'Bubbles rising by a rock mean a fish is hiding underneath. Your hook just bounces off the rock, so you will need another way to get it out.' },
-  { art: 'junk', title: 'Use the trash!',
-    text: 'Hook a piece of junk. It does not count as a fish, but you can throw it. Click on or near a rock with bubbles and the splash scares the hidden fish out. Throwing junk is free: it uses no cast.' },
-  { art: 'submit', title: 'Count and submit',
-    text: 'When your basket holds every fish you can find, press Submit count. A right answer scores 100 points, plus 15 for every cast you did not use.' }
+const CARDS = [
+  { art: 'welcome', color: '#1674c4', title: 'Catch every fish', text: 'You get three ponds a day. Find all the fish in each one before you run out of casts.' },
+  { art: 'cast', color: '#d63a24', title: 'Point and cast', text: 'Point at a fish, then click or tap. The hook flies to where the fish is going. Every throw uses one cast.' },
+  { art: 'hide', color: '#0f826b', title: 'Look for bubbles', text: 'Bubbles next to a rock mean a fish is hiding under it. Your hook bounces off rocks, so you need another trick.' },
+  { art: 'junk', color: '#c9580a', title: 'Throw the junk', text: 'Hook an old boot or can, then click the bubbling rock to throw it. The splash scares the fish out. Throwing is free.' },
+  { art: 'submit', color: '#7a3fd0', title: 'Count and submit', text: 'Think you have them all? Press Submit count. A full tin earns 100 points, plus 15 for each cast you have left.' },
+  { art: 'streak', color: '#d6336c', title: 'Come back tomorrow', text: 'Dive every day to build a streak. Streaks and good dives earn badges, and badges unlock better rods.' }
 ];
-
 const TIPS = {
-  junk_hooked: { icon: 'boot', text: 'You hooked junk! It does not count as a fish, but now you can throw it. Click on or near a rock with bubbles to scare the hidden fish out. Throwing is free.' },
-  hook_bounced: { icon: 'rock', text: 'Hooks bounce off rocks. Bubbles by a rock mean a fish is hiding there. Hook some junk and throw it at the rock.' },
-  fish_scared: { icon: 'fish', text: 'A hidden fish swam out! Cast your hook near it to catch it.' },
-  fish_caught: { icon: 'basket', text: 'Nice catch! Keep going until you think you have found every fish, then press Submit count.' }
+  junk_hooked: { icon: 'boot', text: 'That’s junk, and it’s useful! Click a rock with bubbles to throw it and scare the fish out.' },
+  hook_bounced: { icon: 'rock', text: 'Hooks bounce off rocks. Catch some junk and throw that at the rock instead.' },
+  fish_scared: { icon: 'fish', text: 'A hidden fish swam out. Cast at it now.' },
+  fish_caught: { icon: 'basket', text: 'Nice catch! When you think you have them all, press Submit count.' }
 };
 
-/* ---------- styles ---------- */
-const css = document.createElement('style');
-css.textContent = `
-.tut-ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-left,0px));background:rgba(3,18,24,.6);pointer-events:auto}
-.tut-ov[hidden]{display:none}
-.tut-card{max-width:420px;width:100%;box-sizing:border-box;padding:26px 28px 22px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;
-  background:rgba(8,36,46,.96);border:1px solid rgba(255,255,255,.18);border-radius:18px;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.45)}
-.tut-icon{font-size:46px;line-height:1}
-.tut-card h2{margin:0;font-size:26px;text-wrap:balance}
-.tut-card p{margin:0;line-height:1.5;color:rgba(255,255,255,.86);text-wrap:balance}
-.tut-dots{display:flex;gap:7px;margin-top:2px}
-.tut-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.28)}
-.tut-dots i.on{background:#ffb02e}
-.tut-row{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:4px}
-.tut-btn{font:inherit;font-weight:700;padding:10px 22px;border-radius:12px;border:0;cursor:pointer;background:#ffb02e;color:#2a1600}
-.tut-btn:hover{filter:brightness(1.08)}
-.tut-btn.ghost{background:none;color:rgba(255,255,255,.75);font-weight:500;padding:10px 12px}
-.tut-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.tut-tip{position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:25;max-width:min(440px,calc(100vw - 32px));
-  display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;color:#fff;font-size:15px;line-height:1.4;
-  background:rgba(8,36,46,.96);border:1px solid #ffb02e;box-shadow:0 10px 30px rgba(0,0,0,.4);cursor:pointer;pointer-events:auto;
-  animation:tut-in .28s ease-out}
-.hud-btns{display:inline-flex;gap:2px;align-items:center;justify-content:center}
-.tut-tip[hidden]{display:none}
-.tut-tip b{font-size:26px;line-height:1}
-@keyframes tut-in{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
-@media (prefers-reduced-motion:reduce){.tut-tip{animation:none}}
-`;
-document.head.appendChild(css);
-
-/* ---------- the step-by-step card ---------- */
+/* ---------- the deck ---------- */
+const $ = (id) => document.getElementById(id), last = CARDS.length - 1;
 const ov = document.createElement('div');
-ov.className = 'tut-ov';
-ov.hidden = true;
-ov.setAttribute('role', 'dialog');
-ov.setAttribute('aria-modal', 'true');
-ov.setAttribute('aria-label', 'How to play');
-ov.innerHTML = `<div class="tut-card">
-  <div class="tut-icon" id="tut-icon"></div><h2 id="tut-title"></h2><p id="tut-text"></p>
-  <div class="tut-dots" id="tut-dots"></div>
-  <div class="tut-row"><button type="button" class="tut-btn ghost" id="tut-skip">Skip</button><button type="button" class="tut-btn" id="tut-next"></button></div>
-</div>`;
+ov.className = 'deck-ov'; ov.hidden = true;
+ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'How to play');
+ov.innerHTML = `<div class="deck" id="deck">${CARDS.map((c, i) => `
+  <article class="hcard" style="--c:${c.color};--tilt:${[-2, 2.5, -3, 3, -1.5, 2][i]}deg"><div class="hart">${SCENES[c.art]}</div><span class="hnum">${i + 1} of ${CARDS.length}</span><h2>${c.title}</h2><p>${c.text}</p></article>`).join('')}</div>
+  <div class="deck-row"><button type="button" class="btn second" id="deck-back">Back</button><button type="button" class="btn" id="deck-next">Next</button></div>
+  <button type="button" class="deck-skip" id="deck-skip">Skip the tutorial</button>`;
 document.body.appendChild(ov);
-
-const $ = (id) => document.getElementById(id);
+const cards = [...ov.querySelectorAll('.hcard')];
 let step = 0;
 
 function render() {
-  const s = STEPS[step];
-  $('tut-icon').innerHTML = SCENES[s.art];
-  $('tut-title').textContent = s.title;
-  $('tut-text').textContent = s.text;
-  $('tut-dots').innerHTML = STEPS.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('');
-  $('tut-next').textContent = step === STEPS.length - 1 ? 'Let’s fish!' : 'Next';
-  $('tut-skip').hidden = step === STEPS.length - 1;
+  cards.forEach((c, i) => { const p = i - step; c.style.setProperty('--p', Math.min(p, 3)); c.style.zIndex = 10 - Math.abs(p); c.classList.toggle('gone', p < 0); c.classList.toggle('current', p === 0); c.setAttribute('aria-hidden', String(p !== 0)); });
+  $('deck-back').disabled = step === 0;
+  $('deck-next').textContent = step === last ? 'Start fishing' : 'Next';
+  $('deck-skip').style.visibility = step === last ? 'hidden' : 'visible';
 }
+const go = (d) => { if (step + d > last) return closeTutorial(); step = Math.max(0, step + d); render(); };
+export function openTutorial() { hideTip(); step = 0; render(); ov.hidden = false; $('deck-next').focus(); }
+function closeTutorial() { ov.hidden = true; store.set(seenKey(), '1'); }
 
-export function openTutorial() {
-  hideTip();
-  step = 0;
-  render();
-  ov.hidden = false;
-  $('tut-next').focus();
-}
-function closeTutorial() {
-  ov.hidden = true;
-  store.set(SEEN_KEY, '1');
-}
-$('tut-next').addEventListener('click', () => { if (step < STEPS.length - 1) { step++; render(); } else closeTutorial(); });
-$('tut-skip').addEventListener('click', closeTutorial);
+$('deck-next').addEventListener('click', () => go(1));
+$('deck-back').addEventListener('click', () => go(-1));
+$('deck-skip').addEventListener('click', closeTutorial);
 window.addEventListener('keydown', (e) => {
   if (ov.hidden) return;
   if (e.key === 'Escape') closeTutorial();
-  if (e.key === 'ArrowRight' && step < STEPS.length - 1) { step++; render(); }
-  if (e.key === 'ArrowLeft' && step > 0) { step--; render(); }
+  if (e.key === 'ArrowRight' && step < last) go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'Tab') {                                       // keep the keyboard inside the deck
+    const f = [...ov.querySelectorAll('button')].filter((b) => !b.disabled && b.style.visibility !== 'hidden'), i = f.indexOf(document.activeElement);
+    e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  }
+});
+/* swipe left for the next card, right for the previous one */
+let x0 = null;
+$('deck').addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+window.addEventListener('pointerup', (e) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (dx < -40 && step < last) go(1); else if (dx > 40) go(-1); });
+
+/* ---------- first dive of a new account ---------- */
+bus.on('puzzle_loaded', () => {
+  const u = clientState.current();
+  if (!u || u.played > 0 || store.get(seenKey())) return;
+  setTimeout(() => { if (G.state === 'play' && ov.hidden && !store.get(seenKey())) openTutorial(); }, 900);
 });
 
-/* ---------- small one-time tip popups ---------- */
-const tip = document.createElement('div');
-tip.className = 'tut-tip';
-tip.hidden = true;
-tip.setAttribute('role', 'status');
-document.body.appendChild(tip);
+/* ---------- small one-time tips ---------- */
+const tip = document.createElement('button');
+tip.type = 'button'; tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
 let tipTimer = null;
 function hideTip() { tip.hidden = true; clearTimeout(tipTimer); }
 tip.addEventListener('click', hideTip);
-
-function seenTips() { try { return JSON.parse(store.get(TIPS_KEY) || '[]'); } catch { return []; } }
 function showTip(name) {
-  if (!ov.hidden || G.state !== 'play') return;      // never on top of the how-to card or other screens
-  const seen = seenTips();
+  if (!ov.hidden || G.state !== 'play') return;
+  let seen; try { seen = JSON.parse(store.get(tipsKey()) || '[]'); } catch { seen = []; }
   if (seen.includes(name)) return;
-  store.set(TIPS_KEY, JSON.stringify([...seen, name]));
-  tip.innerHTML = `<b>${ICONS[TIPS[name].icon]}</b><span></span>`;
+  store.set(tipsKey(), JSON.stringify([...seen, name]));
+  tip.innerHTML = `<b>${ICONS[TIPS[name].icon]}</b><span role="status"></span>`;
   tip.querySelector('span').textContent = TIPS[name].text;
-  tip.hidden = false;
-  clearTimeout(tipTimer);
-  tipTimer = setTimeout(hideTip, 9000);
+  tip.hidden = false; clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 9000);
 }
 Object.keys(TIPS).forEach((name) => bus.on(name, () => showTip(name)));
-bus.on('answer_submitted', hideTip);
-bus.on('dive_finished', hideTip);
-bus.on('nav', hideTip);
+['answer_submitted', 'dive_finished', 'nav'].forEach((n) => bus.on(n, hideTip));
 
-/* ---------- first dive: show the card ---------- */
-bus.on('puzzle_loaded', () => {
-  if (store.get(SEEN_KEY)) return;
-  setTimeout(() => { if (G.state === 'play' && store.get(SEEN_KEY) !== '1' && ov.hidden) openTutorial(); }, 700);
-});
-
-/* ---------- "?" button in the game HUD ---------- */
-const mute = document.getElementById('mute-btn');
-if (mute) {
-  const help = document.createElement('button');
-  help.type = 'button';
-  help.className = 'mute-btn';
-  help.id = 'help-btn';
-  help.textContent = '?';
-  help.title = 'How to play';
-  help.setAttribute('aria-label', 'How to play');
-  help.addEventListener('click', openTutorial);
-  // keep the speaker and help buttons together on one row of the HUD panel
-  const row = document.createElement('span');
-  row.className = 'hud-btns';
-  mute.insertAdjacentElement('beforebegin', row);
-  row.append(mute, help);
-}
+/* ---------- "?" button next to the speaker ---------- */
+const help = document.createElement('button');
+help.type = 'button'; help.className = 'mute-btn'; help.id = 'help-btn'; help.textContent = '?';
+help.setAttribute('aria-label', 'How to play'); help.addEventListener('click', openTutorial);
+$('mute-btn').after(help);

@@ -1,0 +1,56 @@
+/* ---------- styles/base.css : colours, type, buttons and the tin-lid card ----------
+   Look: printed sardine tins. Flat label colours, fish scales, one metal rim.
+   AI ASSISTANCE: this stylesheet was written with the help of Claude AI (Anthropic). */
+:root{
+  --ink:#0d2746;      /* text and outlines */
+  --cobalt:#0d4fa8;   /* main label */
+  --deep:#0a3b80;
+  --tomato:#ef4a34;
+  --butter:#ffc93c;
+  --foam:#f4f9fd;     /* light panels */
+  --steel:#dbe6ef;    /* metal rim */
+  --soft:#4a6485;     /* quiet text on foam */
+  --mint:#17a589;
+  --display:'Lilita One',Impact,sans-serif;
+  --body:Figtree,system-ui,sans-serif;
+  --scales:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='2.5'%3E%3Cpath d='M0 0a22 22 0 0 0 44 0M-22 22a22 22 0 0 0 44 0M22 22a22 22 0 0 0 44 0'/%3E%3C/g%3E%3C/svg%3E");
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--cobalt);color:var(--ink);font:500 16px/1.45 var(--body);overflow:hidden;pointer-events:none}
+[hidden]{display:none!important}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+h2,h3,.title{font-family:var(--display);font-weight:400;line-height:1.08;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--butter);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+.btn{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;border:3px solid var(--ink);border-radius:16px;padding:10px 26px 12px;font:400 20px/1.1 var(--display);color:var(--ink);background:var(--butter);box-shadow:inset 0 -5px 0 #eba512,0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s,background .15s}
+.btn:hover:not(:disabled){background:#ffd663}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 -3px 0 #eba512,0 0 0 var(--ink)}
+.btn.second{background:#fff;box-shadow:inset 0 -5px 0 #cfdde9,0 4px 0 var(--ink)}
+.btn.second:hover:not(:disabled){background:#eaf4fc}
+.btn.second:active:not(:disabled){box-shadow:inset 0 -3px 0 #cfdde9,0 0 0 var(--ink)}
+.btn:disabled{cursor:not-allowed;color:#51677f;background:#c6d3df;box-shadow:inset 0 -5px 0 #aebfce,0 4px 0 var(--ink)}
+.btn.wide{width:100%}
+.arrow{pointer-events:auto;flex:none;width:46px;height:46px;border:3px solid var(--ink);border-radius:50%;background:#fff;font:400 28px/1 var(--display);padding:0 0 4px;transition:background .15s}
+.arrow:hover{background:var(--butter)}
+
+/* every panel in the game: a light label inside a metal rim */
+.tincard{background:var(--foam);border-radius:30px;padding:26px;box-shadow:inset 0 0 0 3px #fff,0 0 0 6px var(--steel),0 0 0 9px var(--ink),0 16px 0 6px rgba(6,26,56,.28)}
+.tincard .btn.second{background:#fff}
+
+/* fish hung in a row: days in a row */
+.fishline{display:flex;gap:5px}
+.fishline svg{width:20px;height:52px;flex:none}
+.stars{display:flex;gap:2px}
+.stars svg{width:34px;height:34px;fill:#cfdde9}
+.stars svg.on{fill:var(--butter);stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;animation:pop .4s calc(.9s + var(--i)*.2s) cubic-bezier(.3,1.8,.5,1) backwards}
+.tin-fish{animation:pop .35s calc(.15s + var(--i)*.09s) cubic-bezier(.3,1.7,.5,1) backwards}
+@keyframes pop{from{transform:scale(0)}}
+.confetti{position:fixed;inset:0;z-index:40;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

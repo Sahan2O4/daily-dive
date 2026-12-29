@@ -6,6 +6,8 @@ import { clientState } from '../state/clientState.js';
 import { BADGES, RODS, ENVS } from '../world/gameData.js';
 import { DAY, addDays } from '../utils/day.js';
 import { drawSpotCards } from './spotCards.js';
+import { avatarSvg, sardine } from './tin.js';
+import { medal, progress } from './badgeArt.js';
 import {
   G, C, MENU, applyGear, ambient, setHint, updateHUD, loadPuzzle,
   CUR_ROD, aim, doCast, canvas, camera, setCurScreen, getCurScreen, V, showOverlay, aimHeight
@@ -20,7 +22,7 @@ let boardMode='today';
 // boardModeAt mirrors boardMode so a slow leaderboard fetch never paints the wrong tab
 const syncBoardModeAt=()=>{boardModeAt=boardMode;};
 function show(name){
-  setCurScreen(name);$('scr').hidden=!name;$('scr').classList.add('clear');$('depth').hidden=!name;
+  setCurScreen(name);$('scr').hidden=!name;$('scr').classList.add('clear');$('scr').dataset.at=name||'';
   if(name){MENU.goto({gear:'gear',spot:'gear',board:'board',profile:'profile'}[name]||'home');MENU.gear.view(name==='spot'?'spots':'rods');}
   SCREENS.forEach(n=>{$('s-'+n).hidden=(n!==name);});
   $('nav').hidden=!(name==='home'||name==='board'||name==='profile'||name==='gear');
@@ -28,27 +30,22 @@ function show(name){
   document.querySelector('.hud').hidden=!!name;
   if(name==='home')renderHome();if(name==='board')renderBoard();if(name==='profile')renderProfile();if(name==='gear')renderGear();if(name==='spot')renderSpot();
 }
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+function avatar(name,cls){const s=el('span',cls||'av');s.innerHTML=avatarSvg(hash(name));return s;}   // drawn only from numbers, never from the name itself
 function renderHome(){
   const u=clientState.current();if(!u)return show('login');
-  const t=u.days[DAY];
-  $('hi').textContent='Hi, '+u.name;
-  const sk=clientState.streakNow(u);renderFishLine(sk);MENU.setStreak(sk);
-  $('h-today').textContent=t?t.score+' pts':'Not played';
-  $('h-badges').textContent=Object.keys(u.badges).length+' / '+BADGES.length;
-  $('path').innerHTML='';
-  for(let k=0;k<3;k++){const b=el('div','buoy'+(t?' done':(k===0?' now':'')),t?'✓':String(k+1));$('path').appendChild(b);}
-  MENU.setBuoys([0,1,2].map(k=>t?'done':(k===0?'now':'')));
-  $('h-note').textContent=t?'Today’s set is done ('+t.correct+' of 3 correct). Come back tomorrow, or run an unscored practice dive.':'Three puzzles, the same set for everyone today. Fish speed up a little with each one.';
-  {const g=clientState.gear(),r=RODS.find(x=>x.id===g.rod)||RODS[0],e=ENVS.find(x=>x.id===g.env)||ENVS[0];
-   $('h-gear').textContent='Rod: '+r.name+' · Last spot: '+e.name;}
-  $('start-l').textContent='Start dive';
-  $('start').querySelector('.thint').textContent=t?'Practice run, nothing is saved':'Spin the wheel to dive, or tap';
+  const t=u.days[DAY],sk=clientState.streakNow(u);
+  $('hi').textContent=u.name;$('h-av').replaceChildren(avatar(u.name));
+  $('h-badges').textContent=Object.keys(u.badges).length+' of '+BADGES.length+' badges';
+  $('h-today').textContent=t?plural(t.score,'point')+' today':'Three puzzles are waiting';
+  $('h-note').textContent=t?'You got '+t.correct+' of 3 right. New puzzles arrive tomorrow. Until then you can practise, but it won’t be saved.':'Everyone gets the same three today, and you can only dive once.';
+  fishLine($('h-line'),sk);$('h-sl').textContent=sk?plural(sk,'day')+' in a row':'Dive today to start a streak';
+  MENU.setStreak(sk);MENU.setBuoys([0,1,2].map(k=>t?'done':(k===0?'now':'')));
+  {const g=clientState.gear(),r=RODS.find(x=>x.id===g.rod)||RODS[0];$('h-gear').textContent='Fishing with the '+r.name;}
+  $('start-l').textContent=t?'Practise':'Start dive';
 }
-const AV=['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7','#9775fa','#f783ac','#38d9a9'];
-function avatar(name,cls){
-  const c=AV[hash(name)%AV.length],l=(name.charAt(0).toUpperCase().match(/[A-Z0-9]/)||['?'])[0],s=el('span',cls||'fav');s.setAttribute('aria-hidden','true');
-  s.innerHTML='<svg viewBox="0 0 64 40"><path d="M16 20 2 7v26z" fill="'+c+'" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><ellipse cx="37" cy="20" rx="24" ry="15" fill="'+c+'" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><circle cx="51" cy="16" r="3.4" fill="#fff"/><circle cx="52" cy="16" r="1.7" fill="#111"/><text x="33" y="25.5" text-anchor="middle" font-size="15" font-weight="700" fill="#1d1a3a" font-family="Fredoka,sans-serif">'+l+'</text></svg>';
-  return s;}
+/* streak: seven fish, one for each day in a row */
+function fishLine(box,n){box.innerHTML=Array.from({length:7},(_,k)=>'<svg class="'+(k<n?'on':'')+'" viewBox="-15 -48 30 96">'+sardine(k<n?'#ff7a45':'#c3d3e2')+'</svg>').join('');}
 let lastBoardRows=[];
 function renderBoard(){
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===boardMode)));
@@ -57,82 +54,59 @@ function renderBoard(){
 }
 function paintBoard(rows){
   const pod=$('podium'),list=$('rows');pod.innerHTML='';list.innerHTML='';
-  if(!rows.length)return;
-  const STONES=[4,3,2];
+  const u=clientState.current(),nm=r=>r.you?r.name+' (you)':r.name;
+  pod.hidden=!rows.length;
   [1,0,2].forEach(idx=>{const r=rows[idx];if(!r)return;
-    const c=el('div','pillar p'+(idx+1)+(r.you?' you':''));
-    const f=avatar(r.name,'fav big');f.style.animationDelay=(idx*0.4)+'s';c.appendChild(f);
-    const sg=el('div','plank sign');sg.appendChild(el('b','nm',r.you?r.name+' (you)':r.name));sg.appendChild(el('span','pts',String(r.score)));c.appendChild(sg);
-    const rk=el('div','rocks');for(let i=0;i<STONES[idx];i++){const st=el('span','stone');st.style.width=(70+((hash(r.name+i))%5)*7)+'%';rk.appendChild(st);}
-    rk.appendChild(el('span','stamp',String(idx+1)));c.appendChild(rk);pod.appendChild(c);});
-  rows.slice(3).forEach((r,k)=>{
-    const li=el('li','tag'+(r.you?' you':''));
-    li.innerHTML='<svg class="hook" viewBox="0 0 16 22" aria-hidden="true"><path d="M8 0v12a4 4 0 1 1-5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-    const b=el('div','tagbody');b.appendChild(el('span','hole'));b.appendChild(el('span','stamp',String(k+4)));b.appendChild(avatar(r.name));
-    b.appendChild(el('span','nm',r.you?r.name+' (you)':r.name));
-    const sc=el('span','sc');sc.appendChild(el('small','','Score'));sc.appendChild(el('b','',String(r.score)));b.appendChild(sc);li.appendChild(b);list.appendChild(li);});
-  const u=clientState.current();
-  $('b-note').textContent=(boardMode==='today'&&u&&!u.days[DAY])?'Finish today’s dive to get your own catch tag on this list.':'';
+    const c=el('div','pod p'+(idx+1)+(r.you?' you':''));
+    c.append(avatar(r.name),el('b','nm',nm(r)),el('span','pts',String(r.score)),el('div','step',String(idx+1)));pod.appendChild(c);});
+  rows.slice(3).forEach((r,k)=>{const li=el('li',r.you?'you':'');
+    li.append(el('span','rk',String(k+4)),avatar(r.name),el('span','nm',nm(r)),el('b','',String(r.score)));list.appendChild(li);});
+  const played=u&&u.days[DAY];
+  $('b-note').textContent=!rows.length?'Nobody has finished today’s dive yet. Be the first on the board.'
+    :boardMode==='today'&&!played?'Finish today’s dive to get your name on this list.'
+    :rows.length<4?'There is room for more players here. Invite a friend.':'';
+  $('b-note').hidden=!$('b-note').textContent;
 }
 function renderProfile(){
   const u=clientState.current();if(!u)return show('login');
   const sk=clientState.streakNow(u);MENU.setStreak(sk);
-  $('p-name').textContent=u.name;$('p-streak').textContent=sk+(sk===1?' day':' days');$('p-best').textContent=u.best;$('p-played').textContent=u.played;$('p-total').textContent=u.total;
-  const acc=u.puzzles?Math.round(100*u.correct/u.puzzles):null;$('p-acc').textContent=acc===null?'No dives yet':acc+'% correct';
-  requestAnimationFrame(()=>{$('p-needle').style.transform='rotate('+(-90+180*(acc||0)/100)+'deg)';$('p-tube').style.height=Math.min(100,sk/7*100)+'%';});
-  const bg=$('p-badges');bg.innerHTML='';
-  BADGES.forEach(b=>{const on=!!u.badges[b.id],w=el('div','coinw'+(on?'':' lock'));w.appendChild(el('div','coin '+(on?'gold':'rust'),b.g));w.appendChild(el('b','',b.name));w.appendChild(el('small','',b.desc));bg.appendChild(w);});
-  $('p-daynote').textContent='Server date: '+DAY+'. Debug tool: jumping a day lets you test streaks and the 3-day and 7-day badges.';
-}
-/* streak as fish hung on a line (7 hooks) */
-const FISH_SVG='<svg viewBox="0 0 20 32" aria-hidden="true"><path d="M10 31c-7-5-8-16-2-23L3 2h14l-5 6c6 7 5 18-2 23z"/><circle cx="10" cy="25" r="1.6" fill="#07262f"/></svg>';
-const HOOK_SVG='<svg viewBox="0 0 20 32" aria-hidden="true"><path d="M10 0v19a5 5 0 1 1-6 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-function renderFishLine(n){
-  const l=$('h-line');l.innerHTML='';
-  for(let k=0;k<7;k++){const d=el('span','fl '+(k<n?'on':'off'));d.innerHTML=k<n?FISH_SVG:HOOK_SVG;l.appendChild(d);}
-  $('h-sl').textContent='Streak: '+n+(n===1?' day':' days');
+  $('p-av').replaceChildren(avatar(u.name));$('p-name').textContent=u.name;
+  $('p-streak').textContent=sk;$('p-streakl').textContent=sk===1?'day in a row':'days in a row';fishLine($('p-line'),sk);
+  $('p-best').textContent=u.best?'Longest streak: '+plural(u.best,'day'):'Finish a dive to start your first streak.';
+  $('p-total').textContent=u.total;$('p-played').textContent=u.played;$('p-playedl').textContent=u.played===1?'dive':'dives';
+  const acc=u.puzzles?Math.round(100*u.correct/u.puzzles):0;$('p-acc').textContent=acc+'%';$('p-ring').style.strokeDasharray=acc+' 100';
+  $('p-bcount').textContent=Object.keys(u.badges).length+' of '+BADGES.length;
+  $('p-badges').replaceChildren(...BADGES.map(b=>{const on=!!u.badges[b.id],li=el('li',on?'on':''),m=el('div','m'),p=!on&&progress(b.id,u);
+    m.innerHTML=medal(b.id,on);li.append(m,el('b','',b.name),el('small','',b.desc));
+    if(p){const bar=el('div','bar'),fill=el('i');fill.style.width=100*p[0]/p[1]+'%';bar.append(fill);li.append(bar,el('span','prog',p[0]+' of '+p[1]));}
+    return li;}));
+  $('p-daynote').textContent='Server date: '+DAY+'. For testing only.';
 }
 /* gear locker: rod rack + island map, both live in the 3D world */
-let gearView='rods',gearPreview=null,gaugeEls=null;const dotPrev={rods:-1,map:-1,spot:-1};
+let gearView='rods',gearPreview=null;const dotPrev={spot:-1};
+/* three stats, five segments each */
 function setGauges(r){
-  if(!gaugeEls){const box=$('g-gauges');box.innerHTML='';
-    gaugeEls=['Reach','Reel','Casts'].map(n=>{const d=el('div','gauge');
-      d.innerHTML='<svg viewBox="0 0 80 46" aria-hidden="true"><path d="M8 42a32 32 0 0 1 64 0" fill="none" stroke="rgba(58,38,6,.3)" stroke-width="6" stroke-linecap="round"/><path class="gv" d="M8 42a32 32 0 0 1 64 0" fill="none" stroke="#2e6b3a" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><g class="nd" style="transform:rotate(-90deg)"><line x1="40" y1="42" x2="40" y2="14" stroke="#7a120c" stroke-width="2.6" stroke-linecap="round"/></g><circle cx="40" cy="42" r="4.5" fill="#3a2606"/></svg>';
-      d.appendChild(el('b','',n));const sm=el('small','');d.appendChild(sm);box.appendChild(d);return{d,sm};});}
-  const v=[0.2+0.8*r.bite/0.2,0.2+0.8*(1-r.reel)/0.25,0.2+0.8*r.casts/2];
-  const t=[r.bite?'+'+Math.round(r.bite*100)+'% zone':'Standard',r.reel<1?Math.round((1/r.reel-1)*100)+'% faster':'Standard',r.casts?'+'+r.casts+' per puzzle':'Standard'];
-  requestAnimationFrame(()=>gaugeEls.forEach((g,i)=>{const x=Math.min(1,v[i]);g.d.querySelector('.nd').style.transform='rotate('+(-90+180*x)+'deg)';g.d.querySelector('.gv').setAttribute('stroke-dasharray',(x*100)+' 100');g.sm.textContent=t[i];}));
+  const rows=[['Hook reach',1+Math.round(r.bite/0.05),r.bite?'+'+Math.round(r.bite*100)+'%':'Normal'],['Reel speed',1+Math.round((1-r.reel)/0.0625),r.reel<1?'+'+Math.round((1/r.reel-1)*100)+'%':'Normal'],['Extra casts',1+r.casts*2,r.casts?'+'+r.casts:'None']];
+  $('g-gauges').replaceChildren(...rows.map(([n,v,t])=>{const d=el('div','gauge'),s=el('div','seg5');for(let i=0;i<5;i++)s.appendChild(el('i',i<v?'on':''));d.append(el('span','',n),s,el('b','',t));return d;}));
 }
-function renderDots(n,i,isOff,key){
-  const dots=$('g-dots'),prev=dotPrev[key];dots.innerHTML='';
-  for(let k=0;k<n;k++)dots.appendChild(el('span','dot'+(k===i?' on':'')+(isOff&&isOff(k)?' off':'')+(k===prev&&prev!==i?' pop':'')));
-  dotPrev[key]=i;
+const hex=n=>'#'+n.toString(16).padStart(6,'0');
+function rodStrip(sel,u,equipped){
+  $('g-dots').replaceChildren(...RODS.map((r,k)=>{const open=clientState.rodOpen(r,u),b=el('button','rodth'+(k===sel?' sel':'')+(open?'':' shut')+(r.id===equipped?' eq':''));b.type='button';
+    b.setAttribute('aria-label',r.name+(open?'':', locked'));b.setAttribute('aria-pressed',String(k===sel));
+    b.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 40 39 7" stroke="'+hex(r.color)+'" stroke-width="5" stroke-linecap="round"/><path d="M9 40l8-9" stroke="'+hex(r.wrap)+'" stroke-width="8" stroke-linecap="round"/><path d="M39 7q3 12-1 21" fill="none" stroke="#0d2746" stroke-width="1.6"/><circle cx="38" cy="31" r="3.4" fill="#ef4a34"/><circle cx="21" cy="33" r="5" fill="#e6eef5" stroke="#0d2746" stroke-width="2"/></svg>'+(open?'':'<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/></svg>');
+    b.addEventListener('click',()=>pickRod(k));return b;}));
+  const t=$('g-dots').children[sel];if(t)$('g-dots').scrollLeft=t.offsetLeft-$('g-dots').clientWidth/2+t.offsetWidth/2;
 }
 function renderGear(){
   const u=clientState.current();if(!u)return show('login');
   const g=clientState.gear();if(!gearPreview)gearPreview=g.rod;
   MENU.gear.refresh(r=>clientState.rodOpen(r,u));MENU.gear.view(gearView);
-  document.querySelectorAll('[data-gv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gv===gearView)));
-  const gd=$('g-desc');
-  if(gearView==='rods'){
-    const i=Math.max(0,RODS.findIndex(r=>r.id===gearPreview)),pr=RODS[i],open=clientState.rodOpen(pr,u),equipped=pr.id===g.rod;
-    MENU.gear.select(i);
-    $('g-name').textContent=(open?'':'🔒 ')+pr.name+(open&&equipped?' · equipped':'');
-    if(open){gd.textContent='';gd.className='';}
-    else{const bd=BADGES.find(b=>b.id===pr.badge);gd.textContent='Earn the '+bd.name+' badge to unlock. '+bd.desc;gd.className='lockmsg';}
-    $('g-gauges').hidden=false;setGauges(pr);
-    const eqBtn=$('g-equip');eqBtn.hidden=!open||equipped;eqBtn.textContent='Equip '+pr.name;
-    renderDots(RODS.length,i,k=>!clientState.rodOpen(RODS[k],u),'rods');
-    $('g-count').textContent='Rods unlocked: '+RODS.filter(r=>clientState.rodOpen(r,u)).length+' of '+RODS.length+'. Swipe the rack or tap a rod, then Equip to use it.';
-  }else{
-    const i=Math.max(0,ENVS.findIndex(e=>e.id===g.env)),e=ENVS[i];
-    MENU.gear.env(i);
-    $('g-name').textContent=e.name;gd.textContent=e.desc;gd.className='';$('g-gauges').hidden=true;
-    $('g-equip').hidden=true;
-    renderDots(ENVS.length,i,null,'map');
-    $('g-count').textContent='Tap an island on the map to fish there.';
-  }
-  gd.hidden=!gd.textContent;
+  const i=Math.max(0,RODS.findIndex(r=>r.id===gearPreview)),pr=RODS[i],open=clientState.rodOpen(pr,u),equipped=pr.id===g.rod;
+  MENU.gear.select(i);$('g-name').textContent=pr.name;setGauges(pr);rodStrip(i,u,g.rod);
+  const bd=BADGES.find(b=>b.id===pr.badge);
+  $('g-desc').textContent=open?pr.perk:'Locked. Earn the '+bd.name+' badge: '+bd.desc.charAt(0).toLowerCase()+bd.desc.slice(1);
+  const eq=$('g-equip');eq.disabled=!open||equipped;eq.textContent=equipped?'Equipped':open?'Equip':'Locked';
+  $('g-count').textContent=RODS.filter(r=>clientState.rodOpen(r,u)).length+' of '+RODS.length+' rods unlocked';
 }
 let spotSwiped=false; // a swipe ends with a click on a card; ignore that click
 function renderSpot(){
@@ -142,7 +116,7 @@ function renderSpot(){
   $('s-name').textContent=e.name;$('s-desc').textContent=e.desc;
   const dots=$('s-dots'),prev=dotPrev.spot;dots.innerHTML='';
   ENVS.forEach((x,k)=>dots.appendChild(el('span','dot'+(k===i?' on':'')+(k===prev&&prev!==i?' pop':''))));dotPrev.spot=i;
-  $('s-go').textContent=clientState.hasPlayed(DAY)?'Practice here':'Dive here';
+  $('s-go').textContent=clientState.hasPlayed(DAY)?'Practise here':'Dive here';
 }
 function pickSpot(i){const e=ENVS[i];if(e.id!==clientState.gear().env){clientState.setGear({env:e.id});bus.emit('spot_chosen',{env:e.id});}renderSpot();}
 function spotStep(d){const i=ENVS.findIndex(e=>e.id===clientState.gear().env);pickSpot((i+d+ENVS.length)%ENVS.length);}
@@ -152,18 +126,14 @@ function equipPreviewedRod(){
   if(clientState.rodOpen(r)&&r.id!==clientState.gear().rod){clientState.setGear({rod:r.id});bus.emit('gear_changed',{rod:r.id});applyGear();}
   renderGear();
 }
-function pickEnv(i){const e=ENVS[i];if(e.id!==clientState.gear().env){clientState.setGear({env:e.id});bus.emit('gear_changed',{env:e.id});}renderGear();}
-function gearStep(d){
-  if(gearView==='rods'){const i=RODS.findIndex(r=>r.id===gearPreview);pickRod((i+d+RODS.length)%RODS.length);}
-  else{const i=ENVS.findIndex(e=>e.id===clientState.gear().env);pickEnv((i+d+ENVS.length)%ENVS.length);}
-}
+function gearStep(d){const i=RODS.findIndex(r=>r.id===gearPreview);pickRod((i+d+RODS.length)%RODS.length);}
 function renderSummary(info){
-  {const w=$('s-summary');w.classList.remove('open');void w.offsetWidth;w.classList.add('open');}
+  $('sum-title').textContent=info.practice?'Practice complete':info.correct===3?'Perfect dive!':'Dive complete';
   $('sum-score').textContent=info.score;
-  $('sum-line').textContent=info.practice?info.correct+' of 3 correct. Practice run, so nothing was saved.':info.correct+' of 3 correct. Streak: '+info.streak+(info.streak===1?' day.':' days.');
-  const f=$('sum-fresh');f.innerHTML='';
-  info.fresh.forEach(b=>f.appendChild(el('div','','Badge unlocked: '+b.name+'. '+b.desc)));
-  (info.rods||[]).forEach(r=>f.appendChild(el('div','','New rod unlocked: '+r.name+'. '+r.perk+' Equip it in Gear.')));
+  $('sum-line').textContent=info.correct+' of 3 puzzles right. '+(info.practice?'Practice runs aren’t saved.':info.streak?'You are on a '+info.streak+'-day streak.':'This dive could not be saved.');
+  const f=$('sum-fresh');f.replaceChildren();
+  info.fresh.forEach(b=>{const d=el('div'),m=el('span','m');m.innerHTML=medal(b.id,true);const t=el('span');t.append(el('b','','New badge: '+b.name),el('small','',b.desc));d.append(m,t);f.appendChild(d);});
+  (info.rods||[]).forEach(r=>{const d=el('div'),t=el('span');t.append(el('b','','New rod: '+r.name),el('small','',r.perk+' Find it in Gear.'));d.append(t);f.appendChild(d);});
 }
 function goHome(){ambient();show('home');}
 function startDive(){
@@ -212,16 +182,15 @@ $('reg').addEventListener('click',async ()=>{gearPreview=null;
   T.addEventListener('pointerup',()=>{if(!drag)return;drag=false;if(!moved||Math.abs(rot-startRot)>50)fire();else tween(startRot,300);});
   T.addEventListener('pointercancel',()=>{drag=false;tween(startRot,300);});
   T.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fire();}}); }
-$('u').addEventListener('input',()=>{const n=$('u').value.trim();$('lic-txt').textContent=n;$('lic-no').textContent=n?String(hash(n.toLowerCase())%9000+1000):'0000';});
 $('g-prev').addEventListener('click',()=>gearStep(-1));$('g-next').addEventListener('click',()=>gearStep(1));
 $('g-equip').addEventListener('click',equipPreviewedRod);
-document.querySelectorAll('[data-gv]').forEach(b=>b.addEventListener('click',()=>{gearView=b.dataset.gv;renderGear();}));
+document.querySelectorAll('[data-to]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.to)));
 { let hx=null;const hit=$('hit');
   hit.addEventListener('pointerdown',e=>{hx=e.clientX;});
   hit.addEventListener('pointercancel',()=>{hx=null;});
   hit.addEventListener('pointerup',e=>{if(hx===null)return;const dx=e.clientX-hx;hx=null;
     if(Math.abs(dx)>40){gearStep(dx<0?1:-1);return;}
-    const p=MENU.gear.pick(e.clientX,e.clientY);if(!p)return;if(p.type==='rod')pickRod(p.i);else pickEnv(p.i);});
+    const p=MENU.gear.pick(e.clientX,e.clientY);if(!p)return;if(p.type==='rod')pickRod(p.i);});
   let hx2=null;const hit2=$('hit2');
   hit2.addEventListener('pointerdown',e=>{hx2=e.clientX;spotSwiped=false;});hit2.addEventListener('pointercancel',()=>{hx2=null;});
   hit2.addEventListener('pointerup',e=>{if(hx2===null)return;const dx=e.clientX-hx2;hx2=null;

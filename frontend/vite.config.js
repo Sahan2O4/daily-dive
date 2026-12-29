@@ -6,7 +6,7 @@ const csp = {
   transformIndexHtml: { order: 'post', handler: () => {
     let api = ''; try { api = ' ' + new URL(process.env.VITE_API_BASE).origin; } catch { /* same site */ }
     return [{ tag: 'meta', injectTo: 'head-prepend', attrs: { 'http-equiv': 'Content-Security-Policy',
-      content: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'${api}; object-src 'none'; base-uri 'none'; form-action 'self'` } }];
+      content: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'${api}; object-src 'none'; base-uri 'none'; form-action 'self'` } }];
   } }
 };
 

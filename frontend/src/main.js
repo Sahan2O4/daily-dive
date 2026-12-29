@@ -9,8 +9,10 @@
 // imported. soundManager.js only ever listens on the bus, so import order
 // relative to it doesn't matter -- but it must come after the other two so
 // first-load log lines (if any) read top to bottom.
-import './styles/main.css';
-import './styles/theme.css';
+import './styles/fonts.css';
+import './styles/base.css';
+import './styles/game.css';
+import './styles/menus.css';
 import './world/world.js';
 import './ui/screens.js';
 import './audio/soundManager.js';
